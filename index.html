@@ -39,7 +39,7 @@ h2{font:400 22px/1.2 "Secular One",Rubik,sans-serif;margin:18px 0 10px}
 .side{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #0002}
 #stepText{font:500 clamp(21px,3vw,26px)/1.35 Rubik,sans-serif;min-height:3.2em;margin:4px 0 12px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.levels{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}.levels button[data-l=learn]{flex-basis:100%}.levels button{flex:1;min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--card);color:var(--ink);font:500 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}.levels button[aria-selected=true]{border-color:var(--coral);background:var(--sand)}.levels button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}.levels button[data-l=learn],.levels button[data-l=gallery]{flex-basis:100%}.levels button{flex:1;min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--card);color:var(--ink);font:500 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}.levels button[aria-selected=true]{border-color:var(--coral);background:var(--sand)}.levels button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .dots span{width:16px;height:10px;border-radius:9px;background:var(--dot)}
 .dots span.on{background:var(--sea)}.dots span.now{background:var(--coral)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
@@ -52,6 +52,19 @@ h2{font:400 22px/1.2 "Secular One",Rubik,sans-serif;margin:18px 0 10px}
 .tip b{color:var(--coral)}
 .yay{font:400 26px/1.2 "Secular One",Rubik,sans-serif;color:var(--coral);margin:0 0 8px;display:none}
 .yay.show{display:block}
+.yay .snap{display:block;margin-top:10px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--sea);color:#fff;font:500 18px Rubik,sans-serif;cursor:pointer}
+#gallery{display:none}body.gal #gallery{display:block}body.gal .stage,body.gal #pick,body.gal #pickTitle{display:none}
+.gnew{display:block;width:100%;min-height:64px;border:0;border-radius:18px;background:var(--coral);color:#fff;font:500 21px Rubik,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0002;margin:6px 0 14px}
+.gnote{margin:0 0 12px;font-size:15px;opacity:.85}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ggrid button{border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px #0002;font:500 15px Rubik,sans-serif;color:var(--ink);text-align:center}
+.ggrid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee}
+.ggrid span{display:block;padding:6px 6px 8px;line-height:1.3}
+.gempty{background:var(--card);border-radius:18px;padding:24px;text-align:center;font-size:18px}
+.gview{position:fixed;inset:0;background:#000d;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px}
+.gview.show{display:flex}.gview img{max-width:100%;max-height:calc(100% - 120px);border-radius:10px;background:#fff}
+.gview p{color:#fff;margin:0;font-size:18px}.gview .ctl{justify-content:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:14px;font-size:18px;z-index:60;display:none}.toast.show{display:block}
 footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -68,6 +81,20 @@ footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
   <div class="levels" id="levels" role="tablist" aria-label="רמת קושי"></div>
   <h2 id="pickTitle">איזו חיה נצייר היום?</h2>
   <div class="pick" id="pick" role="group" aria-label="בחירת חיה"></div>
+
+  <section id="gallery" aria-label="הציורים שלי">
+    <h2>הציורים שלי</h2>
+    <button class="gnew" id="gnew">📷 לצלם ציור חדש</button>
+    <p class="gnote">התמונות נשמרות רק בתוך המכשיר הזה.</p>
+    <div class="ggrid" id="ggrid"></div>
+  </section>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+  <div class="gview" id="gview" role="dialog" aria-modal="true" aria-label="ציור">
+    <img id="gimg" alt="">
+    <p id="gcap"></p>
+    <div class="ctl"><button id="gshare">📤 לשמור בטלפון</button><button id="gdel">🗑️ למחוק</button><button id="gclose" class="main">סגירה</button></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
 
   <div class="stage">
     <div class="paper">
@@ -87,7 +114,7 @@ footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
     </div>
 
     <div class="side">
-      <p class="yay" id="yay">כל הכבוד!</p>
+      <div class="yay" id="yay">כל הכבוד!<button class="snap" id="snap">📷 צלמי את הציור שלך</button></div>
       <div class="dots" id="dots"></div>
       <p id="stepText" aria-live="polite"></p>
       <div class="ctl">
@@ -389,7 +416,7 @@ function thumb(a){
  const lines=P.filter(p=>!p.fo).map(p=>`<path d="${p.d}" fill="${p.dot?'#222':'none'}" stroke="#222" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
  return `<svg viewBox="40 30 340 250" aria-hidden="true">${fills}${lines}</svg>`;
 }
-$('levels').innerHTML=LEVELS.map((n,i)=>`<button role="tab" data-l="${i}" aria-selected="false">${['⭐','⭐⭐','⭐⭐⭐'][i]} ${n}</button>`).join('')+'<button role="tab" data-l="learn" aria-selected="false">✏️ שיעורי אמן — ציור אמיתי בעיפרון</button>';
+$('levels').innerHTML=LEVELS.map((n,i)=>`<button role="tab" data-l="${i}" aria-selected="false">${['⭐','⭐⭐','⭐⭐⭐'][i]} ${n}</button>`).join('')+'<button role="tab" data-l="learn" aria-selected="false">✏️ שיעורי אמן — ציור אמיתי בעיפרון</button><button role="tab" data-l="gallery" aria-selected="false">📷 הציורים שלי</button>';
 
 // ---------- masks for shading, texture and the seabed ----------
 let built='';
@@ -1290,7 +1317,9 @@ async function showLesson(my){
 const curLen=()=>st.m==='learn'?LESSONS[st.k].steps.length:steps(animals[st.a],st.l).length;
 renderPick();
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(st.m==='learn')st.k=+b.dataset.i;else st.a=+b.dataset.i;st.s=0;setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
-$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l==='learn')st.m='learn';else{st.m='game';st.l=+b.dataset.l}st.s=0;setAuto(false);renderPick();show()});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.l==='gallery'){setAuto(false);run++;clearTimeout(timer);speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();document.body.classList.add('gal');document.querySelectorAll('#levels button').forEach(x=>x.setAttribute('aria-selected',x===b));renderGallery();return}
+ document.body.classList.remove('gal');if(b.dataset.l==='learn')st.m='learn';else{st.m='game';st.l=+b.dataset.l}st.s=0;setAuto(false);renderPick();show()});
 $('next').onclick=()=>{st.s++;show()};
 $('prev').onclick=()=>{setAuto(false);st.s--;show()};
 $('again').onclick=()=>show();
@@ -1304,6 +1333,48 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('next').disabled)$('ne
 window.claude?.hot?.snapshot?.(()=>st);
 const start=d=>{if(d&&d.a>=0&&animals[d.a]){const t={m:d.m==='learn'?'learn':'game',l:d.l>=0&&d.l<3?d.l:0,a:d.a,k:LESSONS[d.k]?d.k:0,s:0};st=t;if(d.s>=0&&d.s<curLen())st.s=d.s}renderPick();show()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+// ----- my drawings: photos kept on this device (IndexedDB) -----
+let gdb=null;
+const openDB=()=>gdb?Promise.resolve(gdb):new Promise((ok,no)=>{const r=indexedDB.open('sea-drawing',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});
+ r.onsuccess=()=>ok(gdb=r.result);r.onerror=()=>no(r.error)});
+const tx=(mode,f)=>openDB().then(db=>new Promise((ok,no)=>{const t=db.transaction('photos',mode),r=f(t.objectStore('photos'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)}));
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)};
+let snapName='';
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.85)};
+ im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+$('cam').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const blob=await shrink(f);await tx('readwrite',s=>s.add({at:Date.now(),name:snapName,blob}));
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  toast('נשמר בציורים שלי ✓');if(document.body.classList.contains('gal'))renderGallery()}
+ catch(err){toast('אופס, לא הצלחנו לשמור את התמונה')}});
+const snap=name=>{snapName=name;$('cam').click()};
+$('snap').onclick=()=>snap(st.m==='learn'?LESSONS[st.k].name:animals[st.a].name);
+$('gnew').onclick=()=>snap('');
+let gurls=[],gall=[],gcur=null;
+const fmt=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'});
+async function renderGallery(){
+ gurls.forEach(u=>URL.revokeObjectURL(u));gurls=[];
+ try{gall=(await tx('readonly',s=>s.getAll())||[]).sort((a,b)=>b.at-a.at)}catch(e){gall=null}
+ if(!gall){$('ggrid').innerHTML='<div class="gempty">אי אפשר לשמור תמונות כאן. פתחו את האפליקציה מהמסך הראשי.</div>';return}
+ if(!gall.length){$('ggrid').innerHTML='<div class="gempty">עוד אין כאן ציורים.<br>סיימת ציור? לוחצים על "📷 לצלם ציור חדש" ומצלמים את המחברת!</div>';return}
+ $('ggrid').innerHTML=gall.map((p,i)=>{const u=URL.createObjectURL(p.blob);gurls.push(u);
+  return `<button data-i="${i}"><img src="${u}" alt="${p.name||'ציור'}"><span>${p.name?p.name+' · ':''}${fmt(p.at)}</span></button>`}).join('');
+}
+$('ggrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gcur=gall[+b.dataset.i];
+ $('gimg').src=gurls[+b.dataset.i];$('gcap').textContent=(gcur.name?gcur.name+' · ':'')+fmt(gcur.at);$('gview').classList.add('show')});
+const gclose=()=>{$('gview').classList.remove('show');gcur=null};
+$('gclose').onclick=gclose;
+$('gview').addEventListener('click',e=>{if(e.target.id==='gview')gclose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')gclose()});
+$('gdel').onclick=async()=>{if(!gcur||!confirm('למחוק את הציור הזה?'))return;await tx('readwrite',s=>s.delete(gcur.id));gclose();renderGallery()};
+$('gshare').onclick=async()=>{if(!gcur)return;const file=new File([gcur.blob],`ציור-${gcur.id}.jpg`,{type:'image/jpeg'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=$('gimg').src;a.download=file.name;document.body.appendChild(a);a.click();a.remove()};
+
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
