@@ -1318,7 +1318,7 @@ const curLen=()=>st.m==='learn'?LESSONS[st.k].steps.length:steps(animals[st.a],s
 renderPick();
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(st.m==='learn')st.k=+b.dataset.i;else st.a=+b.dataset.i;st.s=0;setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.l==='gallery'){setAuto(false);run++;clearTimeout(timer);speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();document.body.classList.add('gal');document.querySelectorAll('#levels button').forEach(x=>x.setAttribute('aria-selected',x===b));renderGallery();return}
+ if(b.dataset.l==='gallery'){setAuto(false);run++;clearTimeout(timer);try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}document.body.classList.add('gal');document.querySelectorAll('#levels button').forEach(x=>x.setAttribute('aria-selected',x===b));renderGallery();return}
  document.body.classList.remove('gal');if(b.dataset.l==='learn')st.m='learn';else{st.m='game';st.l=+b.dataset.l}st.s=0;setAuto(false);renderPick();show()});
 $('next').onclick=()=>{st.s++;show()};
 $('prev').onclick=()=>{setAuto(false);st.s--;show()};
