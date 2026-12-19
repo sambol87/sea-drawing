@@ -39,7 +39,7 @@ h2{font:400 22px/1.2 "Secular One",Rubik,sans-serif;margin:18px 0 10px}
 .side{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #0002}
 #stepText{font:500 clamp(21px,3vw,26px)/1.35 Rubik,sans-serif;min-height:3.2em;margin:4px 0 12px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.levels{display:flex;gap:8px;margin:18px 0 4px}.levels button{flex:1;min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--card);color:var(--ink);font:500 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}.levels button[aria-selected=true]{border-color:var(--coral);background:var(--sand)}.levels button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}.levels button[data-l=learn]{flex-basis:100%}.levels button{flex:1;min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--card);color:var(--ink);font:500 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}.levels button[aria-selected=true]{border-color:var(--coral);background:var(--sand)}.levels button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .dots span{width:16px;height:10px;border-radius:9px;background:var(--dot)}
 .dots span.on{background:var(--sea)}.dots span.now{background:var(--coral)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
@@ -66,14 +66,14 @@ footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
 </header>
 <main>
   <div class="levels" id="levels" role="tablist" aria-label="רמת קושי"></div>
-  <h2>איזו חיה נצייר היום?</h2>
+  <h2 id="pickTitle">איזו חיה נצייר היום?</h2>
   <div class="pick" id="pick" role="group" aria-label="בחירת חיה"></div>
 
   <div class="stage">
     <div class="paper">
       <span class="badge" id="badge">שלב 1</span>
       <svg id="draw" viewBox="0 0 400 300" role="img" aria-label="ציור שלב אחרי שלב">
-        <defs id="defs"></defs><g id="gEnvFill"></g><g id="gFill"></g><g id="gTint"></g><g id="gEnv" mask="url(#msil)"></g><g id="gTex"></g><g id="gHatch"></g><g id="gDone"></g>
+        <defs id="defs"></defs><g id="gEnvFill"></g><g id="gFill"></g><g id="gTint"></g><g id="gEnv" mask="url(#msil)"></g><g id="gTex"></g><g id="gHatch"></g><g id="gHi"></g><g id="gGuide"></g><g id="gDone"></g>
         <g id="pencil" style="display:none">
           <g transform="rotate(-40)">
             <rect x="13" y="-5" width="44" height="10" rx="1.5" fill="#ffc933" stroke="#b07d00" stroke-width="1"/>
@@ -316,9 +316,9 @@ whale:{tex:'speckle',med:[{t:'מוסיפים פרטים: צדפים קטנים �
 const ORD=['seahorse','shark','dolphin','seal','walrus','penguin','sardines','bluewhale','manatee','manta','grouper','clown','octopus','squid','jelly','urchin','crab','eel','lobster','shrimp','fish','turtle','star','whale'];animals.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
 const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
 const svg=$('draw'),defs=$('defs'),pen=$('pencil');
-const G={};['gEnvFill','gFill','gTint','gEnv','gTex','gHatch','gDone'].forEach(k=>G[k]=$(k));
+const G={};['gEnvFill','gFill','gTint','gEnv','gTex','gHatch','gHi','gGuide','gDone'].forEach(k=>G[k]=$(k));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let st={l:0,a:0,s:0}, auto=false, slow=false, say=false, run=0, timer=0;
+let st={m:'game',l:0,a:0,k:0,s:0}, auto=false, slow=false, say=false, run=0, timer=0;
 const INK='#2b2b33', NOW='#1f6fd6';
 const LEVELS=['קל','בינוני','קשה'];
 
@@ -389,15 +389,14 @@ function thumb(a){
  const lines=P.filter(p=>!p.fo).map(p=>`<path d="${p.d}" fill="${p.dot?'#222':'none'}" stroke="#222" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
  return `<svg viewBox="40 30 340 250" aria-hidden="true">${fills}${lines}</svg>`;
 }
-$('pick').innerHTML=animals.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${thumb(a)}${a.name}</button>`).join('');
-$('levels').innerHTML=LEVELS.map((n,i)=>`<button role="tab" data-l="${i}" aria-selected="false">${['⭐','⭐⭐','⭐⭐⭐'][i]} ${n}</button>`).join('');
+$('levels').innerHTML=LEVELS.map((n,i)=>`<button role="tab" data-l="${i}" aria-selected="false">${['⭐','⭐⭐','⭐⭐⭐'][i]} ${n}</button>`).join('')+'<button role="tab" data-l="learn" aria-selected="false">✏️ שיעורי אמן — ציור אמיתי בעיפרון</button>';
 
 // ---------- masks for shading, texture and the seabed ----------
 let built='';
 const big=[];   // {d,f,i,box}
 function bbox(d){const t=el(d);svg.appendChild(t);const b=t.getBBox();t.remove();return b}
 function buildMasks(a,l){
- const key=a.id+l; if(built===key)return; built=key;
+ const key=a.id+l; if(built===key)return; built=key; lbuilt='';
  defs.innerHTML='';big.length=0;
  const P=animalPaths(a,l), filled=P.map((p,i)=>({...p,i})).filter(p=>p.f);
  const U={maskUnits:'userSpaceOnUse',x:-20,y:-20,width:440,height:340};
@@ -499,6 +498,7 @@ function speak(t){if(!say)return;try{speechSynthesis.cancel();const u=new Speech
 
 async function show(){
  const my=++run; clearTimeout(timer);
+ if(st.m==='learn')return showLesson(my);
  const a=animals[st.a], S=steps(a,st.l), cur=S[st.s];
  Object.values(G).forEach(g=>g.innerHTML='');pen.style.display='none';
  buildMasks(a,st.l);
@@ -520,20 +520,219 @@ async function show(){
 }
 function setAuto(v){auto=v;$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'עצרי את הסרטון':'נגני הכל כמו סרטון'}
 
-$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={l:st.l,a:+b.dataset.i,s:0};setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
-$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={l:+b.dataset.l,a:st.a,s:0};setAuto(false);show()});
+// ================= ARTIST LESSONS (learning path) =================
+const ER=(cx,cy,rx,ry,deg)=>{const a=deg*Math.PI/180,dx=rx*Math.cos(a),dy=rx*Math.sin(a),f=n=>+n.toFixed(1);
+ return `M${f(cx-dx)},${f(cy-dy)} A${rx},${ry} ${deg} 1,0 ${f(cx+dx)},${f(cy+dy)} A${rx},${ry} ${deg} 1,0 ${f(cx-dx)},${f(cy-dy)}`};
+const R=(x,y,w,h)=>`M${x},${y} h${w} v${h} h${-w} Z`;
+const HEX=cx=>`M${cx-20},150 L${cx-10},133 L${cx+10},133 L${cx+20},150 L${cx+10},167 L${cx-10},167 Z`;
+const BOX=[25,95,165,235,305].map(x=>R(x,95,60,60));
+
+const D_TOP='M350,152 C342,146 330,144 322,140 C318,126 300,118 282,120 C240,122 190,128 150,145 C120,157 98,166 84,172';
+const D_BOT='M350,152 C340,158 326,160 316,160 C300,166 280,176 250,182 C200,190 150,188 115,182 C100,180 90,177 84,176';
+const D_BODY=D_TOP+' L84,176 C90,177 100,180 115,182 C150,188 200,190 250,182 C280,176 300,166 316,160 C326,160 340,158 350,152 Z';
+const D_BACK=D_TOP+' L100,174 C140,166 190,158 230,160 C262,160 290,162 318,158 Z';
+const D_FIN1='M86,172 C70,166 56,154 44,146 C52,160 60,170 70,174';
+const D_FIN2='M70,176 C60,182 52,192 46,206 C60,198 74,186 86,177';
+const D_DORS='M232,124 C224,106 205,90 180,86 C190,100 192,114 190,132';
+const D_FLIP='M265,172 C255,188 240,200 222,206 C232,194 240,184 244,176';
+
+const T_SHELL='M285,150 C285,110 245,88 200,88 C150,88 115,115 110,150 C115,185 150,212 200,212 C245,212 285,190 285,150 Z';
+const T_HEAD='M286,140 C292,128 312,124 326,132 C336,138 338,150 334,158 C330,168 312,174 296,166 C290,162 287,156 286,150';
+const T_FF1='M250,106 C266,84 300,62 332,58 C326,74 300,96 266,114 Z', T_FF2='M250,194 C266,216 300,238 332,242 C326,226 300,204 266,186 Z';
+const T_RF1='M130,112 C114,98 98,94 90,100 C98,112 112,120 126,124 Z', T_RF2='M130,188 C114,202 98,206 90,200 C98,188 112,180 126,176 Z';
+const ticks=Array.from({length:18},(_,i)=>{const a=i/18*Math.PI*2,c=Math.cos(a),s=Math.sin(a),f=n=>+n.toFixed(1);
+ return {d:`M${f(200+c*78)},${f(150+s*56)} L${f(200+c*86)},${f(150+s*62)}`,w:1.4}});
+
+const LESSONS=[
+{id:'lines',name:'קווים וקשתות',kind:'ex',tip:'מחזיקים את העיפרון רפוי, ומציירים מהכתף ולא רק מהאצבעות. קו מהיר יוצא ישר יותר מקו איטי!',steps:[
+ {t:'חימום: מציירים חמישה קווים ישרים מלמעלה למטה, כל קו בתנועה אחת בלי לעצור.',p:[60,80,100,120,140].map(x=>({d:`M${x},50 L${x},140`}))},
+ {t:'עכשיו חמישה קווים לרוחב, אחד מתחת לשני, באותו מרחק.',p:[55,75,95,115,135].map(y=>({d:`M220,${y} L350,${y}`}))},
+ {t:'קווים אלכסוניים קצרים וצפופים, כולם לאותו כיוון — ככה מציירים הצללה!',p:Array.from({length:12},(_,i)=>({d:`M${50+i*9},250 L${80+i*9},190`,w:1.8}))},
+ {t:'גלים: קשתות קטנות שמחוברות אחת לשנייה, כמו גלים בים.',p:[{d:'M200,200 q15,-20 30,0 q15,-20 30,0 q15,-20 30,0 q15,-20 30,0'},{d:'M200,240 q15,-20 30,0 q15,-20 30,0 q15,-20 30,0 q15,-20 30,0'}]},
+ {t:'כל הכבוד! הידיים חמות ומוכנות לצייר.',done:1}]},
+{id:'shapes',name:'עיגולים ואליפסות',kind:'ex',tip:'כל חיה מתחילה מצורות פשוטות. מי שיודעת לצייר עיגול ואליפסה — יודעת להתחיל כל ציור!',steps:[
+ {t:'קודם מסמנים ארבע נקודות קטנות: למעלה, למטה, ימין ושמאל. הן עוזרות לעיגול לצאת עגול.',guide:[dot(90,50,2),dot(90,150,2),dot(40,100,2),dot(140,100,2)]},
+ {t:'עכשיו מחברים את הנקודות בעיגול אחד — בתנועה רציפה. לא נורא אם הוא לא מושלם!',p:[{d:C(90,100,50)}]},
+ {t:'אליפסה שוכבת: כמו עיגול שמתחו לצדדים. היא רחבה פי 2 מהגובה שלה.',p:[{d:E(290,100,80,40)}]},
+ {t:'אליפסה עומדת ואליפסה נוטה — אותה צורה, רק מסובבת.',p:[{d:E(80,230,30,55)},{d:ER(185,230,55,26,-25)}]},
+ {t:'מחברים צורות: עיגול קטן ליד אליפסה גדולה — הנה ראש וגוף של חיה!',p:[{d:E(310,235,55,32)},{d:C(372,218,20)}]},
+ {t:'מצוין! מעכשיו כל ציור יתחיל מצורות כאלה.',done:1}]},
+{id:'values',name:'סולם גוונים',kind:'ex',tip:'עיפרון אחד יכול לצייר הרבה גוונים: לוחצים חלש לגוון בהיר, ומוסיפים שכבות לגוון כהה.',steps:[
+ {t:'מציירים חמש קופסאות בשורה. נמלא אותן מהבהיר ביותר לכהה ביותר.',p:BOX.map(d=>({d,w:2}))},
+ {t:'הקופסה הראשונה נשארת לבנה — זה הצבע של הנייר. בשנייה: קווים רחוקים, בלחיצה חלשה.',tone:[{r:BOX[1],gap:8,op:.4}]},
+ {t:'בקופסה השלישית: אותם קווים, אבל צפופים יותר.',tone:[{r:BOX[2],gap:4,op:.5}]},
+ {t:'ברביעית: קווים צפופים, ועוד שכבה לכיוון השני — רשת.',tone:[{r:BOX[3],gap:4,op:.55},{r:BOX[3],gap:5,op:.5,dir:-1}]},
+ {t:'בחמישית: רשת צפופה מאוד ולחיצה חזקה — הכי כהה שאפשר.',tone:[{r:BOX[4],gap:2.5,op:.7},{r:BOX[4],gap:2.5,op:.7,dir:-1}]},
+ {t:'פס טשטוש: מציירים פס ארוך, צובעים אותו כהה בצד אחד, ומורחים עם האצבע לצד השני.',p:[{d:R(25,195,340,45),w:2}],blend:[{r:R(25,195,340,45),grad:1}]},
+ {t:'מחק יוצר אור! מוחקים כמה קווים בפס הכהה — רואים איך נוצרים ניצוצות לבנים.',hi:[{d:'M300,203 L300,232'},{d:'M318,203 L318,232'},{d:'M336,203 L336,232'}]},
+ {t:'כל הכבוד! עכשיו את יודעת לצייר אור וצל.',done:1}]},
+{id:'dolphin',name:'דולפין',kind:'art',solids:[D_BODY,D_FIN1,D_FIN2,D_DORS,D_FLIP],tip:'קווי עזר מציירים בלחיצה חלשה מאוד — הם רק עוזרים, ובסוף מוחקים אותם.',steps:[
+ {t:'קו עזר: מציירים בעדינות קו מעוגל לאורך הדף — זה עמוד השדרה של הדולפין. לוחצים חלש מאוד, כי אחר כך נמחק אותו.',guide:[{d:'M60,172 Q200,128 345,150'}]},
+ {t:'אליפסה ארוכה ושוכבת סביב הקו. פרופורציה: הגוף ארוך בערך פי 3 מהגובה שלו.',guide:[{d:ER(200,154,115,36,-5)}]},
+ {t:'עיגול קטן בצד ימין לראש — הוא בערך רבע מאורך הגוף — וקו קצר לחוטם.',guide:[{d:C(300,142,26)},{d:'M322,146 L352,152'}]},
+ {t:'סימונים: שני קווים לזנב, קו לסנפיר הגב — בדיוק באמצע הגוף — וקו לסנפיר החזה מתחת לראש.',guide:[{d:'M86,174 L44,146'},{d:'M86,174 L46,206'},{d:'M205,128 L182,88'},{d:'M262,172 L226,204'}]},
+ {t:'קו המתאר העליון: מקצה החוטם, מעל המצח העגול, לאורך הגב ועד הזנב. עוברים על קווי העזר בקו בטוח.',p:[{d:D_TOP}]},
+ {t:'קו המתאר התחתון: מתחת לחוטם, הסנטר והבטן, עד הזנב.',p:[{d:D_BOT}]},
+ {t:'הזנב: שתי כנפיים דקות שנפתחות לצדדים, כמו האות V שוכבת.',p:[{d:D_FIN1},{d:D_FIN2},{d:'M84,172 L84,176'}]},
+ {t:'סנפיר הגב: מתחיל רחב על הגב ומתעקל אחורה, לכיוון הזנב, עד קצה חד.',p:[{d:D_DORS}]},
+ {t:'סנפיר החזה: מתחת לראש, נוטה אחורה ולמטה.',p:[{d:D_FLIP}]},
+ {t:'מוחקים בעדינות את כל קווי העזר. עכשיו נשאר רק הדולפין!',erase:1},
+ {t:'העין: צורת שקד קטנה מעל קצה הפה, עם אישון בפנים.',p:[{d:'M294,146 Q300,141 306,146 Q300,150 294,146 Z',w:1.8},dot(300,146,2)]},
+ {t:'קו הפה מחייך מקצה החוטם עד מתחת לעין, וקו קטן בין החוטם למצח.',p:[{d:'M350,152 C338,153 326,154 312,151 C308,150 305,149 302,150',w:1.8},{d:'M322,140 C318,145 318,149 321,153',w:1.6}]},
+ {t:'נקב הנשימה על הראש, וקו עדין שמפריד בין הגב הכהה לבטן הבהירה.',p:[{d:'M266,121 q5,-3 10,0',w:1.8},{d:'M318,158 C290,162 262,160 230,160 C190,158 140,166 100,174',w:1.2}]},
+ {t:'הצללה ראשונה — גוון בהיר: קווים אלכסוניים רחוקים ועדינים על כל הגוף. לוחצים חלש!',tone:[{r:'all',gap:7,op:.3}]},
+ {t:'הגב של הדולפין כהה: מוסיפים שכבה צפופה של קווים מעל הקו המפריד.',tone:[{r:D_BACK,gap:4,op:.45,dir:-1}]},
+ {t:'הצל: קווים צפופים לאורך הקצה התחתון של הגוף והסנפירים — שם האור לא מגיע.',tone:[{r:'s1',gap:3.5,op:.5}]},
+ {t:'הכי כהה: רשת קטנה בפינות הכי חשוכות, ממש ליד קו המתאר.',tone:[{r:'s2',gap:3.5,op:.55,dir:-1}]},
+ {t:'מטשטשים: מעבירים אצבע או טישו בעדינות על ההצללה, כדי שהקווים יתמזגו לגוון רך.',blend:1},
+ {t:'אור: עם קצה המחק מושכים קו לבן לאורך הגב, ונקודה לבנה בעין — ככה הדולפין נראה רטוב ומבריק!',hi:[{d:'M150,140 C190,128 235,124 275,124',w:4},{d:'M296,123 C304,122 312,126 316,132',w:3},{d:C(302,145,1.2),w:2}]},
+ {t:'כל הכבוד! ציירת דולפין כמו אמנית אמיתית.',done:1}]},
+{id:'turtle',name:'צב ים',kind:'art',solids:[T_SHELL,T_HEAD,T_FF1,T_FF2,T_RF1,T_RF2],tip:'בשריון יש הרבה קווים. מציירים קודם את הגדולים, ורק אחר כך את הקטנים.',steps:[
+ {t:'קווי עזר: אליפסה גדולה לשריון — רחבה יותר מאשר גבוהה — וקו ישר שעובר באמצע.',guide:[{d:E(198,150,88,62)},{d:'M92,150 L345,150'}]},
+ {t:'עיגול לראש מימין. פרופורציה: הראש הוא בערך רבע מרוחב השריון.',guide:[{d:C(312,150,22)}]},
+ {t:'קווים לסנפירים: הקדמיים ארוכים — כמעט כמו השריון — והאחוריים קצרים.',guide:[{d:'M250,108 L330,58'},{d:'M250,192 L330,242'},{d:'M132,116 L90,98'},{d:'M132,184 L90,202'}]},
+ {t:'קו המתאר של השריון, על האליפסה — קצת מחודד מאחור.',p:[{d:T_SHELL}]},
+ {t:'הראש: צורת ביצה עם קצה מחודד קדימה, צמוד לשריון.',p:[{d:T_HEAD}]},
+ {t:'שני הסנפירים הקדמיים: ארוכים ומחודדים, כמו כנפיים.',p:[{d:T_FF1},{d:T_FF2}]},
+ {t:'הסנפירים האחוריים הקטנים, וזנב קצר.',p:[{d:T_RF1},{d:T_RF2},{d:'M111,146 L97,150 L111,154'}]},
+ {t:'מוחקים בעדינות את קווי העזר.',erase:1},
+ {t:'השריון בנוי מלוחות: שלושה משושים באמצע, אחד אחרי השני.',p:[160,200,240].map(x=>({d:HEX(x),w:1.8}))},
+ {t:'קווים מהמשושים אל קצה השריון יוצרים את הלוחות שבצדדים.',p:['M180,133 L178,92','M220,133 L224,92','M150,133 L132,110','M250,133 L266,112','M180,167 L178,208','M220,167 L224,208','M150,167 L132,190','M250,167 L266,188','M170,133 L190,133','M210,133 L230,133','M170,167 L190,167','M210,167 L230,167'].map(d=>({d,w:1.6}))},
+ {t:'שוליים: קו פנימי מסביב לשריון, וחריצים קטנים לכל אורכו — כמו שעון.',p:[{d:E(200,150,78,56),w:1.4},...ticks]},
+ {t:'הראש: עין בכל צד, מקור קטן וקשקשים על הראש.',p:[{d:'M312,137 q5,-4 10,0',w:1.6},dot(317,138,2),{d:'M312,163 q5,4 10,0',w:1.6},dot(317,162,2),{d:'M330,145 L337,150 L330,155',w:1.6},{d:'M298,144 L308,150 L298,156',w:1.3}]},
+ {t:'קשקשים בסנפירים: קו באמצע כל סנפיר, וכמה קווים קצרים לרוחב.',p:['M262,104 C282,86 302,72 324,62','M262,196 C282,214 302,228 324,238','M280,86 l6,8','M298,74 l6,8','M280,214 l6,-8','M298,226 l6,-8'].map(d=>({d,w:1.3}))},
+ {t:'הצללה ראשונה — גוון בהיר על כל הצב, בקווים רחוקים ועדינים.',tone:[{r:'all',gap:7,op:.3}]},
+ {t:'המשושים באמצע כהים יותר: מוסיפים להם שכבה לכיוון השני.',tone:[{r:[160,200,240].map(HEX).join(' '),gap:4,op:.4,dir:-1}]},
+ {t:'הצל: השריון עגול כמו כיפה, ולכן הצד התחתון שלו כהה. קווים צפופים לאורך הקצה התחתון — וגם בסנפירים.',tone:[{r:'s1',gap:3.5,op:.5}]},
+ {t:'הכי כהה: רשת קטנה ממש ליד הקצה התחתון.',tone:[{r:'s2',gap:3.5,op:.55,dir:-1}]},
+ {t:'מטשטשים עם האצבע או עם טישו — בעדינות — כדי שההצללה תהיה רכה.',blend:1},
+ {t:'אור: עם המחק מושכים קשתות לבנות בצד העליון של השריון ונקודות אור בעיניים.',hi:[{d:'M135,118 C155,100 180,94 205,94',w:4},{d:'M152,142 q8,-6 16,-6',w:3},{d:'M192,142 q8,-6 16,-6',w:3},{d:'M232,142 q8,-6 16,-6',w:3},{d:C(318,137,.8),w:2},{d:C(318,161,.8),w:2}]},
+ {t:'כל הכבוד! ציירת צב ים מפורט עם אור וצל.',done:1}]}
+];
+
+const PENCIL='#3b3b3b';
+const getStars=()=>{try{return JSON.parse(localStorage.getItem('sd-stars')||'[]')}catch(e){return []}};
+const addStar=id=>{try{const s=getStars();if(!s.includes(id)){s.push(id);localStorage.setItem('sd-stars',JSON.stringify(s))}}catch(e){}};
+
+function lessonThumb(L){
+ const P=L.steps.filter(s=>s.p).flatMap(s=>s.p);
+ return `<svg viewBox="20 30 360 240" aria-hidden="true">${P.map(p=>`<path d="${p.d}" fill="${p.dot?PENCIL:'none'}" stroke="${PENCIL}" stroke-width="${(p.w||2.6)*1.6}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
+}
+function renderPick(){
+ const learn=st.m==='learn', stars=getStars();
+ $('pickTitle').textContent=learn?'מסלול השיעורים — מומלץ ללכת לפי הסדר':'איזו חיה נצייר היום?';
+ $('pick').innerHTML=learn
+  ?LESSONS.map((L,i)=>`<button data-i="${i}" aria-pressed="false">${lessonThumb(L)}${i+1}. ${L.name}${stars.includes(L.id)?' ⭐':''}</button>`).join('')
+  :animals.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${thumb(a)}${a.name}</button>`).join('');
+}
+
+let lbuilt='';
+function buildLessonMasks(L){
+ if(lbuilt===L.id)return; lbuilt=L.id; built='';
+ defs.innerHTML='';
+ const U={maskUnits:'userSpaceOnUse',x:-20,y:-20,width:440,height:340}, full=()=>node('rect',{x:-20,y:-20,width:440,height:340,fill:'#fff'});
+ const S=L.solids||[];
+ // each solid without the solids drawn after it
+ S.forEach((d,i)=>{
+  const later=S.slice(i+1).map(q=>el(q,{fill:'#000'}));
+  defs.appendChild(node('mask',{id:'Lt'+i,...U},[el(d,{fill:'#fff'}),...later]));
+  [[1,14],[2,7]].forEach(([n,k])=>defs.appendChild(node('mask',{id:`L${n}_${i}`,...U},[el(d,{fill:'#fff'}),el(d,{fill:'#000',transform:`translate(${-k*.4},${-k})`}),...later])));
+ });
+ // union masks: whole animal, shadow, deep shadow
+ defs.appendChild(node('mask',{id:'Lall',...U},S.map((_,i)=>node('g',{mask:`url(#Lt${i})`},[full()]))));
+ [1,2].forEach(n=>defs.appendChild(node('mask',{id:'Ls'+n,...U},S.map((_,i)=>node('g',{mask:`url(#L${n}_${i})`},[full()])))));
+ defs.appendChild(node('filter',{id:'smudge',x:'-10%',y:'-10%',width:'120%',height:'120%'},[node('feGaussianBlur',{stdDeviation:2.5})]));
+ defs.appendChild(node('linearGradient',{id:'grad'},[node('stop',{offset:'0','stop-color':'#2b2b2b'}),node('stop',{offset:'1','stop-color':'#2b2b2b','stop-opacity':'0'})]));
+}
+let rid=0;
+function regionMask(r){
+ if(r==='all')return 'Lall'; if(r==='s1')return 'Ls1'; if(r==='s2')return 'Ls2';
+ const id='Lr'+(rid++);defs.appendChild(node('mask',{id,maskUnits:'userSpaceOnUse',x:-20,y:-20,width:440,height:340},[el(r,{fill:'#fff'})]));return id;
+}
+function hatch2(gap,dir){
+ let d='';for(let c=-300;c<420;c+=gap)d+=dir>0?`M${c},300 L${c+300},0`:`M${c},0 L${c+300},300`;return d;
+}
+
+async function lessonStep(L,idx,now,my){
+ const s=L.steps[idx], col=now?NOW:PENCIL;
+ if(s.guide){
+  const eraseAt=L.steps.findIndex(x=>x.erase);
+  if(!now&&eraseAt>=0&&st.s>eraseAt)return true; // already erased
+  for(const p of s.guide){const n=el(p.d,{fill:p.dot?'#8fb4d9':'none',stroke:now?NOW:'#8fb4d9','stroke-width':p.dot?1:1.6,'stroke-linecap':'round','stroke-opacity':now?.8:.9});
+   G.gGuide.appendChild(n);if(now&&!await drawPath(n,my))return false}
+ }
+ if(s.p){
+  for(const p of s.p){
+   const n=el(p.d,{fill:p.dot?col:'none',stroke:col,'stroke-width':p.dot?1:(p.w||2.6),'stroke-linecap':'round','stroke-linejoin':'round'});
+   G.gDone.appendChild(n);
+   if(now){if(!await drawPath(n,my))return false;await wait(slow?200:90)}
+   else if(!p.dot)G.gDone.appendChild(el(p.d,{fill:'none',stroke:PENCIL,'stroke-width':(p.w||2.6)*.45,'stroke-opacity':.35,transform:'translate(.9,.7)','stroke-linecap':'round'})); // second faint pass = pencil look
+  }
+ }
+ if(s.tone){
+  for(const t of s.tone){
+   const n=el(hatch2(t.gap||5,t.dir||1),{fill:'none',stroke:PENCIL,'stroke-width':1.1,'stroke-opacity':t.op||.4});
+   G.gHatch.appendChild(node('g',{mask:`url(#${regionMask(t.r)})`},[n]));
+   if(now&&!await drawPath(n,my,false))return false;
+  }
+ }
+ if(s.blend){
+  const items=!Array.isArray(s.blend)?L.steps.slice(0,idx).filter(x=>x.tone).flatMap(x=>x.tone):s.blend;
+  for(const t of items){
+   const n=t.grad?el(t.r,{fill:'url(#grad)'}):node('rect',{x:-20,y:-20,width:440,height:340,fill:'#2b2b2b','fill-opacity':(t.op||.4)*.45,filter:'url(#smudge)'});
+   const g=t.grad?n:node('g',{mask:`url(#${regionMask(t.r)})`},[n]);
+   G.gTint.appendChild(g);
+   if(now&&!reduce){g.style.opacity=0;g.style.transition='opacity .8s';await wait(60);g.style.opacity=1;await wait(slow?900:500);if(my!==run)return false}
+  }
+ }
+ if(s.hi){
+  for(const p of s.hi){const n=el(p.d,{fill:'none',stroke:'#fffdf6','stroke-width':p.w||4,'stroke-linecap':'round','stroke-opacity':.95});
+   G.gHi.appendChild(n);if(now&&!await drawPath(n,my))return false}
+ }
+ if(s.erase&&now){
+  if(!reduce){G.gGuide.style.transition='opacity 1.4s';G.gGuide.style.opacity=0;await wait(1500)}
+  G.gGuide.innerHTML='';G.gGuide.style.transition='';G.gGuide.style.opacity=1;
+ }
+ return true;
+}
+
+async function showLesson(my){
+ const L=LESSONS[st.k], S=L.steps, cur=S[st.s];
+ Object.values(G).forEach(g=>g.innerHTML='');pen.style.display='none';rid=0;
+ buildLessonMasks(L);
+ document.querySelectorAll('#pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.k));
+ document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-selected',b.dataset.l==='learn'));
+ $('badge').textContent=`שיעור ${st.k+1} · ${L.name} · שלב ${st.s+1} מתוך ${S.length}`;
+ $('dots').innerHTML=S.map((_,i)=>`<span class="${i<st.s?'on':i===st.s?'now':''}"></span>`).join('');
+ $('stepText').textContent=cur.t; $('tip').textContent=L.tip;
+ $('prev').disabled=st.s===0; $('next').disabled=st.s===S.length-1;
+ $('yay').classList.toggle('show',!!cur.done);
+ speak(cur.t);
+ for(let i=0;i<st.s;i++)await lessonStep(L,i,false,my);
+ if(cur.done){addStar(L.id);renderPick();document.querySelectorAll('#pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.k))}
+ else if(!await lessonStep(L,st.s,true,my))return;
+ pen.style.display='none';
+ if(my!==run)return;
+ if(auto&&st.s<S.length-1)timer=setTimeout(()=>{st.s++;show()},slow?4200:2800);
+ else if(auto)setAuto(false);
+}
+
+const curLen=()=>st.m==='learn'?LESSONS[st.k].steps.length:steps(animals[st.a],st.l).length;
+renderPick();
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(st.m==='learn')st.k=+b.dataset.i;else st.a=+b.dataset.i;st.s=0;setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l==='learn')st.m='learn';else{st.m='game';st.l=+b.dataset.l}st.s=0;setAuto(false);renderPick();show()});
 $('next').onclick=()=>{st.s++;show()};
 $('prev').onclick=()=>{setAuto(false);st.s--;show()};
 $('again').onclick=()=>show();
 $('auto').onclick=()=>{if(auto){setAuto(false);run++;clearTimeout(timer);pen.style.display='none';return}
- setAuto(true);if(st.s===steps(animals[st.a],st.l).length-1)st.s=0;show()};
+ setAuto(true);if(st.s===curLen()-1)st.s=0;show()};
 $('restart').onclick=()=>{st.s=0;setAuto(true);show()};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
 $('say').onclick=()=>{say=!say;$('say').setAttribute('aria-pressed',say);if(say)speak($('stepText').textContent);else try{speechSynthesis.cancel()}catch(e){}};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('next').disabled)$('next').click();if(e.key==='ArrowRight'&&!$('prev').disabled)$('prev').click()});
 
 window.claude?.hot?.snapshot?.(()=>st);
-const start=d=>{const l=d&&d.l>=0&&d.l<3?d.l:0;if(d&&animals[d.a]&&d.s>=0&&d.s<steps(animals[d.a],l).length)st={l,a:d.a,s:d.s};show()};
+const start=d=>{if(d&&d.a>=0&&animals[d.a]){const t={m:d.m==='learn'?'learn':'game',l:d.l>=0&&d.l<3?d.l:0,a:d.a,k:LESSONS[d.k]?d.k:0,s:0};st=t;if(d.s>=0&&d.s<curLen())st.s=d.s}renderPick();show()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
 </script>
