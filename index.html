@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מציירים חיות ים</title>
+<meta name="claude:search" content="משחק לילדים שמלמד לצייר חיות ים שלב אחרי שלב, בעברית. בכל שלב העיפרון מצייר קו חדש על דף מחברת, כמו סרטון הדרכה, ואפשר לעצור, לחזור ולנגן הכל. יש 22 חיות ים, ביניהן סוסון ים, כריש, דולפין, דג ליצן, תמנון ומדוזה, ובסוף צובעים. Step-by-step how-to-draw tutorial for kids with sea animals.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a5ea8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="חיות ים">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f4fb,#06223a);--ink:light-dark(#10263b,#e8f3fb);--sea:#0a5ea8;--deep:#063e72;--coral:#ff6b5b;--sand:light-dark(#fff3d6,#173a58);--card:light-dark(#fff,#0d2f4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Arial Hebrew",Arial,sans-serif;overflow-x:clip}
+header{background:linear-gradient(180deg,var(--deep),var(--sea));color:#fff;padding:22px 16px 46px;position:relative;text-align:center}
+header h1{font:400 clamp(34px,7vw,52px)/1.05 "Secular One",Rubik,sans-serif;margin:0}
+header p{margin:8px 0 0;font-size:18px;opacity:.92}
+header svg.wave{position:absolute;bottom:-1px;left:0;width:100%;height:36px}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+h2{font:400 22px/1.2 "Secular One",Rubik,sans-serif;margin:18px 0 10px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:4px 2px 12px}
+.pick button{border:3px solid transparent;border-radius:18px;background:var(--card);color:var(--ink);font:500 16px Rubik,sans-serif;padding:8px 6px 10px;cursor:pointer;box-shadow:0 2px 8px #0002}
+.pick button svg{width:100%;height:70px;display:block}
+.pick button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+.pick button:focus-visible,.ctl button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.paper{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 6px 22px #0003;background-color:#fffdf6;background-image:linear-gradient(90deg,transparent calc(100% - 46px),#f08a8a calc(100% - 46px),#f08a8a calc(100% - 43px),transparent calc(100% - 43px)),repeating-linear-gradient(180deg,transparent 0 27px,#b9d7ef 27px 28px)}
+.paper svg{display:block;width:100%;height:auto}
+.paper .badge{position:absolute;top:10px;right:56px;background:var(--sea);color:#fff;border-radius:99px;padding:3px 12px;font-size:15px}
+.side{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #0002}
+#stepText{font:500 clamp(21px,3vw,26px)/1.35 Rubik,sans-serif;min-height:3.2em;margin:4px 0 12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dots span{width:26px;height:10px;border-radius:9px;background:light-dark(#cfe3f2,#1f4a70)}
+.dots span.on{background:var(--sea)}.dots span.now{background:var(--coral)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button{min-height:48px;border:0;border-radius:14px;padding:0 16px;font:500 17px Rubik,sans-serif;cursor:pointer;background:light-dark(#e3f0fa,#16406a);color:var(--ink)}
+.ctl button.main{background:var(--coral);color:#fff;flex:1 1 140px}
+.ctl button:disabled{opacity:.4;cursor:default}
+.ctl.small button{min-height:44px;font-size:15px}
+.ctl button[aria-pressed=true]{background:var(--sea);color:#fff}
+.tip{margin-top:16px;background:var(--sand);border-radius:14px;padding:12px 14px;font-size:16px}
+.tip b{color:var(--coral)}
+.yay{font:400 26px/1.2 "Secular One",Rubik,sans-serif;color:var(--coral);margin:0 0 8px;display:none}
+.yay.show{display:block}
+footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>מציירים חיות ים</h1>
+  <p>מחברת, עיפרון ומחק — ומתחילים! כל שלב מוסיף קו אחד חדש.</p>
+  <svg class="wave" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C150,40 300,0 450,18 C600,36 750,0 900,18 C1050,36 1150,8 1200,18 L1200,36 L0,36 Z" fill="var(--bg)"/></svg>
+</header>
+<main>
+  <h2>איזו חיה נצייר היום?</h2>
+  <div class="pick" id="pick" role="group" aria-label="בחירת חיה"></div>
+
+  <div class="stage">
+    <div class="paper">
+      <span class="badge" id="badge">שלב 1</span>
+      <svg id="draw" viewBox="0 0 400 300" role="img" aria-label="ציור שלב אחרי שלב">
+        <g id="gFill"></g><g id="gDone"></g><g id="gNow"></g>
+        <g id="pencil" style="display:none">
+          <g transform="rotate(-40)">
+            <rect x="13" y="-5" width="44" height="10" rx="1.5" fill="#ffc933" stroke="#b07d00" stroke-width="1"/>
+            <rect x="57" y="-5" width="6" height="10" fill="#c9c9c9"/>
+            <rect x="63" y="-5" width="9" height="10" rx="3" fill="#ff8fa3"/>
+            <path d="M0,0 L13,-5 L13,5 Z" fill="#f6d2a0"/>
+            <path d="M0,0 L4.5,-1.8 L4.5,1.8 Z" fill="#333"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="side">
+      <p class="yay" id="yay">כל הכבוד!</p>
+      <div class="dots" id="dots"></div>
+      <p id="stepText" aria-live="polite"></p>
+      <div class="ctl">
+        <button id="prev">הקודם</button>
+        <button id="again">שוב</button>
+        <button id="next" class="main">השלב הבא</button>
+      </div>
+      <div class="ctl small" style="margin-top:10px">
+        <button id="restart">מההתחלה ▶</button>
+        <button id="auto" aria-pressed="false">נגני הכל כמו סרטון</button>
+        <button id="slow" aria-pressed="false">לאט</button>
+        <button id="say" aria-pressed="false">הקריאי לי</button>
+      </div>
+      <div class="tip"><b>טיפ:</b> <span id="tip"></span></div>
+    </div>
+  </div>
+</main>
+<footer>מציירים בעדינות בעיפרון, ובסוף מעבירים קו חזק בטוש וצובעים.</footer>
+
+<script>
+{
+const C=(x,y,r)=>`M${x-r},${y} a${r},${r} 0 1,0 ${r*2},0 a${r},${r} 0 1,0 ${-r*2},0`;
+const E=(x,y,rx,ry)=>`M${x-rx},${y} a${rx},${ry} 0 1,0 ${rx*2},0 a${rx},${ry} 0 1,0 ${-rx*2},0`;
+const dot=(x,y,r=5)=>({d:C(x,y,r),dot:1});
+
+const animals=[
+{id:'eel',name:'צלופח',tip:'צלופח ארוך ומתפתל כמו נחש. מציירים את הגוף בגלים רכים, בלי פינות.',steps:[
+ {t:'מציירים קו גלי וארוך מצד לצד — זה הגב של הצלופח.',p:[{d:'M60,170 C100,120 140,120 180,160 C220,200 260,200 300,150 C315,132 335,125 352,130'}]},
+ {t:'מתחת לגב מציירים עוד קו גלי, ומחברים אותו לראש ולזנב.',p:[{d:'M60,170 C100,120 140,120 180,160 C220,200 260,200 300,150 C315,132 335,125 352,130 C354,150 340,165 320,170 C285,215 225,225 180,187 C140,152 105,152 70,185 Z',fo:1,f:'#6b8e23'},{d:'M352,130 C354,150 340,165 320,170 C285,215 225,225 180,187 C140,152 105,152 70,185 L60,170'}]},
+ {t:'בקצה השמאלי מציירים סנפיר זנב קטן, כמו עלה מחודד.',p:[{d:'M64,168 Q40,150 32,172 Q44,190 70,185',f:'#55731a'}]},
+ {t:'מציירים עין, פה ארוך וזימים.',p:[dot(332,140,4.5),{d:'M352,142 L330,150'},{d:'M308,146 q-6,10 0,20'}]},
+ {t:'מוסיפים כתמים על כל הגוף.',p:[[118,142],[180,173],[240,198],[288,176]].map(([x,y])=>({d:C(x,y,4),f:'#c5d86d'}))}
+]},
+{id:'lobster',name:'לובסטר',tip:'הלובסטר בנוי מחלקים: גוף, זנב בטבעות וצבתות גדולות. מציירים חלק אחרי חלק.',steps:[
+ {t:'מציירים אליפסה עומדת באמצע הדף — זה הגוף.',p:[{d:E(200,130,32,48),f:'#d62828'}]},
+ {t:'מתחת לגוף מציירים זנב משלוש טבעות, ובסוף מניפה.',p:[{d:'M172,172 Q200,182 228,172 L224,195 Q200,204 176,195 Z',f:'#d62828'},{d:'M176,195 Q200,204 224,195 L218,215 Q200,222 182,215 Z',f:'#d62828'},{d:'M182,215 Q200,222 218,215 L212,233 Q200,238 188,233 Z',f:'#d62828'},{d:'M188,233 L168,266 Q200,277 232,266 L212,233',f:'#b51f1f'}]},
+ {t:'מציירים שתי ידיים שעולות למעלה, ובקצה של כל אחת צבת גדולה.',p:[{d:'M180,96 Q150,82 140,60'},{d:'M140,60 C110,55 105,20 130,12 L135,35 L150,28 C158,45 152,60 140,60 Z',f:'#d62828'},{d:'M220,96 Q250,82 260,60'},{d:'M260,60 C290,55 295,20 270,12 L265,35 L250,28 C242,45 248,60 260,60 Z',f:'#d62828'}]},
+ {t:'מציירים שלוש רגליים דקות בכל צד.',p:[{d:'M170,125 L140,135 L130,150'},{d:'M170,140 L142,155 L136,172'},{d:'M174,155 L148,175 L146,192'},{d:'M230,125 L260,135 L270,150'},{d:'M230,140 L258,155 L264,172'},{d:'M226,155 L252,175 L254,192'}]},
+ {t:'מוסיפים שתי עיניים ושני מחושים ארוכים.',p:[dot(188,94,4),dot(212,94,4),{d:'M193,84 Q185,40 165,8'},{d:'M207,84 Q215,40 235,8'}]}
+]},
+{id:'shrimp',name:'שרימפס',tip:'השרימפס מכופף כמו האות C. קודם מציירים קשת גדולה, ואז קשת קטנה בתוכה.',steps:[
+ {t:'מציירים קשת גדולה — כמו האות C הפוכה. זה הגב של השרימפס.',p:[{d:'M120,110 C150,60 280,60 300,140 C310,185 280,220 240,225'}]},
+ {t:'בתוך הקשת מציירים קשת קטנה יותר, וסוגרים מקדימה — זו הבטן.',p:[{d:'M120,110 C150,60 280,60 300,140 C310,185 280,220 240,225 C250,205 265,185 255,150 C240,105 170,105 150,140 Z',fo:1,f:'#ff9f80'},{d:'M240,225 C250,205 265,185 255,150 C240,105 170,105 150,140 L120,110'}]},
+ {t:'בקצה התחתון מציירים זנב קטן בצורת מניפה.',p:[{d:'M246,222 L214,256 L245,248 L266,263 L258,224',f:'#f4845f'}]},
+ {t:'מציירים קווים קצרים לרוחב הגוף — אלה הטבעות של השרימפס.',p:[{d:'M210,77 L206,110'},{d:'M246,88 L232,117'},{d:'M276,110 L254,134'},{d:'M293,146 L261,158'},{d:'M288,184 L260,182'}]},
+ {t:'מוסיפים עין, שני מחושים ארוכים ורגליים קטנות.',p:[dot(140,104,4.5),{d:'M124,106 Q80,78 58,100'},{d:'M124,112 Q88,110 68,136'},{d:'M172,124 L166,148'},{d:'M192,116 L189,141'},{d:'M216,114 L219,139'}]}
+]},
+{id:'seahorse',name:'סוסון ים',tip:'סוסון ים שוחה עומד! הגוף שלו עקום כמו סימן שאלה.',steps:[
+ {t:'מציירים עיגול קטן למעלה, ומשמאל לו מלבן צר — זה הראש והחוטם.',p:[{d:'M174,80 L135,76 L135,94 L176,98',f:'#ffb347'},{d:C(200,85,28),f:'#ffb347'}]},
+ {t:'מתחת לראש מציירים גוף עגול ושמנמן, כמו בטן של סוסון.',p:[{d:'M188,110 C162,140 168,185 210,200 C246,185 250,135 222,106',f:'#ffb347'}]},
+ {t:'מהתחתית מציירים זנב ארוך שמסתלסל פנימה — כמו חילזון.',p:[{d:'M210,200 C222,236 196,262 172,250 C152,240 165,214 183,224 C193,231 186,245 176,242'}]},
+ {t:'מוסיפים עין, סנפיר קטן על הגב, וכתר של זיזים על הראש.',p:[dot(203,80,5),{d:'M241,140 Q270,150 245,170',f:'#ff8c42'},{d:'M188,60 L194,44 L202,58 L210,45 L216,61',f:'#ff8c42'}]},
+ {t:'מציירים קווים קטנים על הבטן — כמו פסים.',p:[{d:'M180,140 q8,4 16,0'},{d:'M177,158 q8,4 16,0'},{d:'M182,176 q8,4 16,0'}]}
+]},
+{id:'shark',name:'כריש',tip:'הכריש מחודד מקדימה. כשמציירים את הגוף, מתחילים עבה ומסיימים חד.',steps:[
+ {t:'מציירים גוף ארוך — עבה באמצע וחד מקדימה, כמו טיל.',p:[{d:'M70,160 C120,120 230,110 300,140 C320,148 335,158 340,165 C320,180 260,195 180,190 C120,186 90,175 70,160 Z',f:'#8aa4b8'}]},
+ {t:'משמאל מציירים זנב בצורת האות V שוכבת.',p:[{d:'M75,160 L35,115 L55,160 L38,202 Z',f:'#8aa4b8'}]},
+ {t:'מציירים סנפיר משולש גבוה על הגב, וסנפירים קטנים למטה.',p:[{d:'M180,124 L205,75 L230,122',f:'#6d8aa0'},{d:'M215,186 L200,226 L246,188',f:'#6d8aa0'},{d:'M120,181 L110,202 L136,186',f:'#6d8aa0'}]},
+ {t:'מוסיפים עין, שלושה קווים קטנים של זימים, ופה.',p:[dot(295,148,5),{d:'M268,150 q-5,12 0,24'},{d:'M258,152 q-5,12 0,24'},{d:'M248,154 q-5,12 0,24'},{d:'M302,172 Q316,176 328,168'}]},
+ {t:'מציירים קו של בטן לבנה בתחתית הגוף.',p:[{d:'M90,170 Q200,184 332,166 C315,180 260,195 180,190 C120,186 95,177 90,170 Z',f:'#f4f8fb'}]}
+]},
+{id:'dolphin',name:'דולפין',tip:'הדולפין קופץ — לכן הגוף שלו מעוקל כמו קשת.',steps:[
+ {t:'מציירים קשת ארוכה — גוף של דולפין קופץ, עם חוטם קטן מימין.',p:[{d:'M85,215 C120,140 220,95 295,122 C310,128 322,140 348,148 C335,158 315,160 298,158 C230,150 150,175 100,225 Z',f:'#6fa8dc'}]},
+ {t:'בקצה השמאלי מציירים זנב — שני משולשים קטנים.',p:[{d:'M92,220 L55,214 Q72,236 60,256 L98,228',f:'#6fa8dc'}]},
+ {t:'מציירים סנפיר על הגב, וסנפיר קטן בבטן.',p:[{d:'M190,108 Q200,75 226,72 Q212,90 220,104',f:'#4f8fc9'},{d:'M215,158 Q215,190 195,202 Q232,192 240,157',f:'#4f8fc9'}]},
+ {t:'מוסיפים עין, חיוך, ונקב נשימה קטן על הראש.',p:[dot(285,135,5),{d:'M300,153 Q318,159 335,152'},{d:'M255,108 q5,-5 10,0'}]},
+ {t:'מציירים גלים ושפריצים של מים מתחת לדולפין.',p:[{d:'M40,272 q20,-20 40,0 q20,-20 40,0'},{d:'M250,272 q20,-20 40,0 q20,-20 40,0'},{d:C(320,232,5)},{d:C(60,236,4)}]}
+]},
+{id:'seal',name:'כלב ים',tip:'לכלב ים יש שפם! קווים קצרים משני צדי האף.',steps:[
+ {t:'מציירים גוף ארוך ושמן שמשתפל ימינה — כמו טיפה ששוכבת.',p:[{d:'M150,110 C230,105 292,150 312,200 C250,218 150,216 118,182',f:'#9e9e9e'}]},
+ {t:'משמאל מציירים עיגול גדול — הראש.',p:[{d:C(130,140,42),f:'#b0b0b0'}]},
+ {t:'מציירים זנב בצורת משולש מימין, וסנפיר קטן מלמטה.',p:[{d:'M310,198 L345,174 L336,200 L350,224 Z',f:'#8a8a8a'},{d:'M190,206 Q200,236 230,233 Q215,216 215,207',f:'#8a8a8a'}]},
+ {t:'מציירים פרצוף: שתי עיניים, אף, פה קטן ושפם.',p:[dot(115,130,6),dot(148,130,6),dot(131,151,6),{d:'M123,165 Q131,172 139,165'},{d:'M116,157 L86,151'},{d:'M116,163 L86,169'},{d:'M146,157 L176,151'},{d:'M146,163 L176,169'}]},
+ {t:'מוסיפים כמה נקודות על הגב.',p:[{d:C(222,142,5),f:'#777'},{d:C(252,162,4),f:'#777'},{d:C(200,172,4),f:'#777'}]}
+]},
+{id:'sardines',name:'סרדינים',tip:'סרדינים שוחים בלהקה. כשמציירים כמה דגים — מציירים את כולם לאותו כיוון.',steps:[
+ {t:'מציירים שלוש אליפסות צרות וארוכות, במקומות שונים בדף.',p:[[170,100],[245,160],[160,218]].map(([x,y])=>({d:E(x,y,45,14),f:'#a9cbe3'}))},
+ {t:'לכל דג מוסיפים זנב קטן משמאל — משולש.',p:[[170,100],[245,160],[160,218]].map(([x,y])=>({d:`M${x-44},${y} L${x-68},${y-14} L${x-62},${y} L${x-68},${y+14} Z`,f:'#7fa9c9'}))},
+ {t:'לכל דג מציירים עין קטנה מקדימה.',p:[[170,100],[245,160],[160,218]].map(([x,y])=>dot(x+30,y-3,3.5))},
+ {t:'מציירים פס ארוך לאורך כל דג — הסרדינים מבריקים!',p:[[170,100],[245,160],[160,218]].map(([x,y])=>({d:`M${x-36},${y+2} Q${x},${y+8} ${x+36},${y+1}`}))},
+ {t:'מוסיפים בועות קטנות.',p:[{d:C(230,92,5)},{d:C(244,72,7)},{d:C(312,150,5)},{d:C(225,212,6)}]}
+]},
+{id:'bluewhale',name:'לווייתן כחול',tip:'הלווייתן הכחול הוא החיה הגדולה בעולם, והגוף שלו ארוך וצר. מציירים אותו לאורך כל הדף.',steps:[
+ {t:'מציירים צורה ארוכה וצרה לרוחב כל הדף — הגוף הענק.',p:[{d:'M50,150 C50,125 90,115 140,118 C220,122 300,135 330,150 C300,165 220,180 140,182 C90,184 50,175 50,150 Z',f:'#3d6fb6'}]},
+ {t:'מימין מציירים זנב — משולש שפתוח לצד.',p:[{d:'M326,150 L362,118 Q352,150 362,182 Z',f:'#3d6fb6'}]},
+ {t:'מציירים קו של פה, ומתחתיו קווים ארוכים על הגרון.',p:[{d:'M52,150 Q90,154 122,148'},{d:'M62,161 Q100,172 150,172'},{d:'M72,168 Q105,178 145,178'}]},
+ {t:'מוסיפים עין קטנה, סנפיר קטן על הגב וסנפיר בבטן.',p:[dot(110,140,4),{d:'M268,140 L284,125 L290,142',f:'#2c5a9a'},{d:'M150,180 Q160,207 186,206 Q172,192 170,180',f:'#2c5a9a'}]},
+ {t:'מציירים נקודות על הגוף ומזרקת מים מעל הראש.',p:[{d:C(200,140,3),f:'#9fc0ea'},{d:C(232,155,3),f:'#9fc0ea'},{d:C(182,160,3),f:'#9fc0ea'},{d:C(262,148,3),f:'#9fc0ea'},{d:'M95,118 Q90,95 76,88'},{d:'M95,118 L95,88'},{d:'M95,118 Q100,95 114,88'}]}
+]},
+{id:'manatee',name:'פרת ים',tip:'פרת ים היא עגלגלה ורגועה. אין פה פינות חדות — רק קווים עגולים.',steps:[
+ {t:'מציירים צורה גדולה ועגולה, כמו תפוח אדמה. זה הגוף.',p:[{d:'M100,140 C100,105 150,95 220,100 C285,105 310,135 300,170 C290,200 230,210 170,205 C120,200 100,175 100,140 Z',f:'#a3a39a'}]},
+ {t:'מימין מציירים זנב עגול ושטוח — כמו משוט.',p:[{d:'M298,150 C330,120 375,130 372,160 C370,190 330,196 298,172',f:'#8f8f86'}]},
+ {t:'משמאל מציירים חוטם עגול, ולמטה סנפיר קטן.',p:[{d:E(112,152,22,18),f:'#c2c2b8'},{d:'M160,196 Q150,232 178,233 Q188,216 185,201',f:'#8f8f86'}]},
+ {t:'מציירים עין, שני נקבים באף וחיוך.',p:[dot(142,128,4.5),dot(101,145,2.5),dot(112,142,2.5),{d:'M100,162 Q112,168 124,162'}]},
+ {t:'מוסיפים כמה קמטים קטנים על הגב.',p:[{d:'M200,110 q6,8 0,16'},{d:'M232,113 q6,8 0,16'},{d:'M264,122 q6,8 0,16'}]}
+]},
+{id:'manta',name:'מנטה ים',tip:'מנטה ים "עפה" במים כמו ציפור. הכנפיים שלה רחבות ומחודדות בקצוות.',steps:[
+ {t:'מציירים צורה רחבה כמו עפיפון — שתי כנפיים מחודדות לצדדים.',p:[{d:'M200,90 C240,90 280,120 350,130 C300,165 250,185 200,200 C150,185 100,165 50,130 C120,120 160,90 200,90 Z',f:'#34495e'}]},
+ {t:'מקדימה מציירים שתי "קרניים" קטנות ומעוגלות.',p:[{d:'M182,95 Q170,70 185,60 Q190,80 196,90',f:'#2c3e50'},{d:'M218,95 Q230,70 215,60 Q210,80 204,90',f:'#2c3e50'}]},
+ {t:'מאחור מציירים זנב ארוך ודק.',p:[{d:'M200,200 Q205,240 232,282'}]},
+ {t:'מציירים שתי עיניים וחיוך.',p:[dot(180,106,4.5),dot(220,106,4.5),{d:'M188,120 Q200,128 212,120'}]},
+ {t:'מוסיפים כתמים בהירים על הכנפיים.',p:[{d:E(140,140,20,9),f:'#8aa0b5'},{d:E(260,140,20,9),f:'#8aa0b5'}]}
+]},
+{id:'grouper',name:'לוקוס',tip:'ללוקוס יש פה גדול ושפתיים עבות. לא לפחד לצייר אותו שמן!',steps:[
+ {t:'מציירים גוף גדול ושמן — אליפסה עבה.',p:[{d:'M90,150 C90,95 170,80 240,90 C290,98 322,125 322,155 C322,190 280,210 220,212 C150,214 90,200 90,150 Z',f:'#a0522d'}]},
+ {t:'משמאל מציירים זנב עגול, כמו מניפה.',p:[{d:'M95,150 C70,120 44,114 44,150 C44,186 70,180 95,156',f:'#8b4513'}]},
+ {t:'מימין מציירים פה גדול ועין עגולה.',p:[{d:'M322,144 Q294,158 322,172'},{d:C(280,120,10),f:'#fff'},dot(282,121,4.5)]},
+ {t:'מציירים סנפיר ארוך על הגב, וסנפירים קטנים בצד ולמטה.',p:[{d:'M130,96 Q140,64 170,72 Q200,60 230,80 Q246,72 260,93',f:'#8b4513'},{d:'M232,150 Q205,166 220,186 Q240,170 238,152',f:'#8b4513'},{d:'M160,212 Q175,240 200,212',f:'#8b4513'}]},
+ {t:'מוסיפים נקודות בהירות על כל הגוף.',p:[[150,130],[185,115],[175,165],[215,140],[140,175],[250,185],[120,140]].map(([x,y])=>({d:C(x,y,6),f:'#e8c39e'}))}
+]},
+{id:'clown',name:'דג ליצן',tip:'לדג ליצן יש שלושה פסים לבנים. מציירים כל פס כמו קשת עבה מלמעלה למטה.',steps:[
+ {t:'מציירים אליפסה גדולה — הגוף של הדג.',p:[{d:E(200,150,95,55),f:'#ff7f11'}]},
+ {t:'משמאל מציירים זנב מעוגל.',p:[{d:'M108,150 Q70,108 60,124 Q76,150 60,176 Q70,192 108,150',f:'#ff7f11'}]},
+ {t:'מציירים שלושה פסים רחבים מלמעלה למטה — ליד הראש, באמצע וליד הזנב.',p:[{d:'M240,101 Q222,150 240,199 L262,191 Q245,150 262,109 Z',f:'#fff'},{d:'M188,96 Q180,150 188,204 L212,204 Q205,150 212,96 Z',f:'#fff'},{d:'M130,113 Q124,150 130,187 L148,196 Q142,150 148,104 Z',f:'#fff'}]},
+ {t:'מציירים עין וחיוך קטן מקדימה.',p:[{d:C(276,138,9),f:'#fff'},dot(278,139,4),{d:'M280,166 Q288,171 294,163'}]},
+ {t:'מוסיפים סנפיר למעלה, סנפיר למטה ובועות.',p:[{d:'M168,97 Q190,68 222,98',f:'#ff7f11'},{d:'M176,203 Q192,228 212,204',f:'#ff7f11'},{d:C(318,120,6)},{d:C(332,96,8)}]}
+]},
+{id:'squid',name:'דיונון',tip:'הדיונון דומה לתמנון, אבל הראש שלו מחודד כמו חץ, ויש לו שתי זרועות ארוכות במיוחד.',steps:[
+ {t:'מציירים צורה ארוכה ומחודדת למעלה — כמו טיל שעומד.',p:[{d:'M172,175 C165,130 170,80 200,40 C230,80 235,130 228,175',f:'#f4a6a6'}]},
+ {t:'למעלה מציירים שני סנפירים — משולש בכל צד.',p:[{d:'M186,72 L148,98 L180,102',f:'#ee8a8a'},{d:'M214,72 L252,98 L220,102',f:'#ee8a8a'}]},
+ {t:'בתחתית מציירים שתי עיניים גדולות.',p:[{d:C(186,158,10),f:'#fff'},{d:C(214,158,10),f:'#fff'},dot(187,160,4.5),dot(215,160,4.5)]},
+ {t:'מציירים זרועות קצרות למטה, ושתי זרועות ארוכות במיוחד.',p:[{d:'M176,176 q-10,30 -26,56'},{d:'M188,178 q-6,35 -12,66'},{d:'M200,178 l0,70'},{d:'M212,178 q6,35 12,66'},{d:'M224,176 q10,30 26,56'},{d:'M182,178 q-26,50 -12,95 q8,8 0,15'},{d:'M218,178 q26,50 12,95 q-8,8 0,15'}]},
+ {t:'מקשטים את הגוף בנקודות קטנות.',p:[[200,90,4],[192,115,3],[210,124,4],[198,140,3]].map(([x,y,r])=>({d:C(x,y,r),f:'#d96a6a'}))}
+]},
+{id:'urchin',name:'קיפוד ים',tip:'לקיפוד ים יש המון קוצים. מציירים אותם מסביב לעיגול, כמו קרני שמש.',steps:[
+ {t:'מציירים עיגול גדול באמצע הדף.',p:[{d:C(200,165,55),f:'#6a3d9a'}]},
+ {t:'מציירים קוצים ארוכים מסביב לעיגול — כמו קרני שמש.',p:Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2,c=Math.cos(a),s=Math.sin(a);return{d:`M${(200+c*55).toFixed(1)},${(165+s*55).toFixed(1)} L${(200+c*95).toFixed(1)},${(165+s*95).toFixed(1)}`}})},
+ {t:'בין הקוצים הארוכים מוסיפים קוצים קצרים.',p:Array.from({length:14},(_,i)=>{const a=(i+.5)/14*Math.PI*2,c=Math.cos(a),s=Math.sin(a);return{d:`M${(200+c*55).toFixed(1)},${(165+s*55).toFixed(1)} L${(200+c*75).toFixed(1)},${(165+s*75).toFixed(1)}`}})},
+ {t:'מציירים פרצוף חמוד: שתי עיניים וחיוך.',p:[dot(182,158,6),dot(218,158,6),{d:'M184,180 Q200,194 216,180'}]},
+ {t:'מוסיפים נקודות קטנות על הגוף.',p:[[170,130],[230,132],[160,190],[240,190],[200,122]].map(([x,y])=>({d:C(x,y,4),f:'#9b72cf'}))}
+]},
+{id:'fish',name:'דג',tip:'אליפסה היא כמו עיגול שמתמתח לצדדים. אפשר לצייר אותה בכמה קווים קטנים, לאט לאט.',steps:[
+ {t:'מציירים אליפסה גדולה באמצע הדף — כמו ביצה ששוכבת על הצד. זה הגוף של הדג.',p:[{d:E(200,150,90,55),f:'#ff9f1c'}]},
+ {t:'משמאל לגוף מציירים משולש. זה הזנב.',p:[{d:'M112,150 L58,108 L72,150 L58,192 Z',f:'#ff7b00'}]},
+ {t:'מצד ימין מציירים עין: עיגול קטן ונקודה בתוכו.',p:[{d:C(250,135,11),f:'#fff'},dot(252,136,4.5)]},
+ {t:'מוסיפים חיוך קטן ליד העין, וקו מעוגל — אלה הזימים שהדג נושם בהם.',p:[{d:'M270,166 Q279,173 287,163'},{d:'M226,113 Q208,150 226,187'}]},
+ {t:'מציירים סנפיר למעלה וסנפיר קטן למטה — כמו קשתות.',p:[{d:'M168,99 Q190,62 228,98',f:'#ff7b00'},{d:'M178,203 Q195,228 216,204',f:'#ff7b00'}]},
+ {t:'מציירים קשקשים — קשתות קטנות כמו האות U — ובועות ליד הפה.',p:[{d:'M140,135 q10,11 20,0'},{d:'M160,152 q10,11 20,0'},{d:'M140,170 q10,11 20,0'},{d:'M180,135 q10,11 20,0'},{d:'M180,170 q10,11 20,0'},{d:C(305,128,6)},{d:C(322,104,9)},{d:C(312,76,5)}]}
+]},
+{id:'jelly',name:'מדוזה',tip:'קווים גליים מציירים כמו גלים בים: למעלה-למטה, למעלה-למטה, בלי למהר.',steps:[
+ {t:'מציירים קשת גדולה, כמו כיפה או מטרייה. זה הראש של המדוזה.',p:[{d:'M120,160 C120,98 155,68 200,68 C245,68 280,98 280,160',f:'#ff8fc7'}]},
+ {t:'סוגרים את הכיפה מלמטה בקו גלי — כמו שוליים של חצאית.',p:[{d:'M120,160 Q133,176 146,160 Q160,176 173,160 Q187,176 200,160 Q213,176 227,160 Q240,176 254,160 Q267,176 280,160',f:'#ff8fc7'}]},
+ {t:'מציירים פרצוף: שתי נקודות לעיניים וחיוך גדול.',p:[dot(175,120),dot(225,120),{d:'M184,137 Q200,153 216,137'}]},
+ {t:'מציירים זרועות ארוכות וגליות שיורדות למטה.',p:[{d:'M140,170 q-12,20 0,40 q12,20 0,40'},{d:'M170,172 q12,22 0,44 q-12,22 0,44 q10,14 0,28'},{d:'M200,172 q-10,25 0,50 q10,25 0,50'},{d:'M230,172 q-12,22 0,44 q12,22 0,44 q-10,14 0,28'},{d:'M260,170 q12,20 0,40 q-12,20 0,40'}]},
+ {t:'מקשטים את הכיפה בעיגולים קטנים, ומוסיפים בועות מסביב.',p:[{d:C(158,104,7),f:'#ffd1ea'},{d:C(244,100,6),f:'#ffd1ea'},{d:C(206,86,4),f:'#ffd1ea'},{d:C(310,90,6)},{d:C(96,120,8)}]}
+]},
+{id:'turtle',name:'צב ים',tip:'משושה הוא צורה עם 6 צלעות, כמו תא בכוורת. סופרים צלעות בזמן שמציירים.',steps:[
+ {t:'מציירים אליפסה גדולה. זה השריון של הצב.',p:[{d:E(200,150,80,60),f:'#4f9d4a'}]},
+ {t:'מימין מציירים עיגול — הראש של הצב.',p:[{d:C(300,150,22),f:'#a8d672'}]},
+ {t:'מציירים ארבעה סנפירים — שניים גדולים קדימה ושניים קטנים מאחור — וזנב קטן.',p:[{d:'M245,101 Q275,58 302,74 Q284,100 257,110',f:'#a8d672'},{d:'M245,199 Q275,242 302,226 Q284,200 257,190',f:'#a8d672'},{d:'M137,107 Q110,78 94,94 Q108,114 131,119',f:'#a8d672'},{d:'M137,193 Q110,222 94,206 Q108,186 131,181',f:'#a8d672'},{d:'M121,143 L97,150 L121,157',f:'#a8d672'}]},
+ {t:'באמצע השריון מציירים משושה, ומחברים קווים מהפינות שלו אל קצה השריון.',p:[{d:'M175,130 L200,115 L225,130 L225,170 L200,185 L175,170 Z',f:'#3c7d38'},{d:'M200,115 L200,90'},{d:'M225,130 L262,115'},{d:'M225,170 L262,185'},{d:'M200,185 L200,210'},{d:'M175,170 L138,185'},{d:'M175,130 L138,115'}]},
+ {t:'מוסיפים לצב שתי עיניים וחיוך קטן.',p:[dot(308,140,4),dot(308,160,4),{d:'M316,144 Q324,150 316,156'}]}
+]},
+{id:'octopus',name:'תמנון',tip:'זרועות של תמנון מתעקלות בסוף — כמו סלסול קטן. אפשר להתאמן קודם בצד הדף.',steps:[
+ {t:'מציירים קשת גבוהה ועגולה — כמו בלון. זה הראש של התמנון.',p:[{d:'M140,150 C140,68 260,68 260,150',f:'#9b5de5'}]},
+ {t:'מציירים ארבע זרועות מתעקלות מתחת לראש, אחת ליד השנייה.',p:[{d:'M140,150 L160,190 L190,195 L210,195 L240,190 L260,150 Z',fo:1,f:'#9b5de5'},{d:'M140,150 Q125,200 95,215 Q115,226 160,190',f:'#9b5de5'},{d:'M160,190 Q160,235 140,255 Q172,256 190,195',f:'#9b5de5'},{d:'M190,195 Q200,206 210,195'},{d:'M210,195 Q228,256 260,255 Q240,235 240,190',f:'#9b5de5'},{d:'M240,190 Q285,226 305,215 Q275,200 260,150',f:'#9b5de5'}]},
+ {t:'מציירים שתי עיניים גדולות, ובתוך כל עין נקודה.',p:[{d:C(175,118,14),f:'#fff'},{d:C(225,118,14),f:'#fff'},dot(178,121,6),dot(228,121,6)]},
+ {t:'מציירים חיוך מתחת לעיניים.',p:[{d:'M184,152 Q200,166 216,152'}]},
+ {t:'מציירים עיגולים קטנים על הזרועות — אלה הפטמות שהתמנון נדבק איתן.',p:[{d:C(115,211,4),f:'#e0c3fc'},{d:C(132,198,3),f:'#e0c3fc'},{d:C(152,232,4),f:'#e0c3fc'},{d:C(248,232,4),f:'#e0c3fc'},{d:C(268,198,3),f:'#e0c3fc'},{d:C(285,211,4),f:'#e0c3fc'}]}
+]},
+{id:'crab',name:'סרטן',tip:'הצד הימני והשמאלי של הסרטן הם כמו בבואה במראה. מה שעושים בצד אחד — עושים גם בצד השני.',steps:[
+ {t:'מציירים אליפסה רחבה בתחתית הדף. זה הגוף של הסרטן.',p:[{d:E(200,172,75,45),f:'#ef3b2c'}]},
+ {t:'מציירים שני קווים שעולים למעלה, ובקצה של כל קו עין עגולה עם נקודה.',p:[{d:'M182,130 L173,97'},{d:'M218,130 L227,97'},{d:C(172,88,9),f:'#fff'},{d:C(228,88,9),f:'#fff'},dot(173,89,4),dot(229,89,4)]},
+ {t:'מציירים שתי ידיים, ובקצה של כל יד צבת — כמו אות C עם חריץ.',p:[{d:'M132,158 Q102,132 96,106'},{d:'M96,106 C64,102 64,55 100,54 L95,75 L116,72 C121,92 112,106 96,106 Z',f:'#ef3b2c'},{d:'M268,158 Q298,132 304,106'},{d:'M304,106 C336,102 336,55 300,54 L305,75 L284,72 C279,92 288,106 304,106 Z',f:'#ef3b2c'}]},
+ {t:'מציירים שלוש רגליים בכל צד — כל רגל היא קו עם ברך.',p:[{d:'M135,182 L100,196 L90,216'},{d:'M141,197 L110,216 L105,236'},{d:'M156,209 L130,231 L128,251'},{d:'M265,182 L300,196 L310,216'},{d:'M259,197 L290,216 L295,236'},{d:'M244,209 L270,231 L272,251'}]},
+ {t:'מציירים חיוך גדול, ונקודות קטנות על הגב.',p:[{d:'M183,180 Q200,194 217,180'},dot(160,160,3),dot(240,160,3),dot(200,148,3)]}
+]},
+{id:'star',name:'כוכב ים',tip:'לכוכב ים יש 5 זרועות. אפשר לסמן קודם 5 נקודות קטנות ואז לחבר ביניהן.',steps:[
+ {t:'מציירים "גג" חד למעלה, וממשיכים לזרוע ימנית — כמו הר ועוד הר.',p:[{d:'M175.3,121 L200,60 L224.7,121 L290.4,125.6 L239.9,168'}]},
+ {t:'ממשיכים מסביב: עוד שלוש זרועות, עד שחוזרים להתחלה.',p:[{d:'M200,60 L224.7,121 L290.4,125.6 L239.9,168 L255.9,231.9 L200,197 L144.1,231.9 L160.1,168 L109.6,125.6 L175.3,121 Z',fo:1,f:'#ffb703'},{d:'M239.9,168 L255.9,231.9 L200,197 L144.1,231.9 L160.1,168 L109.6,125.6 L175.3,121'}]},
+ {t:'באמצע מציירים שתי עיניים וחיוך.',p:[dot(186,145),dot(214,145),{d:'M187,162 Q200,175 213,162'}]},
+ {t:'מוסיפים נקודות קטנות בכל זרוע — ככה כוכב ים נראה באמת.',p:[{d:C(200,90,4),f:'#fb8500'},{d:C(260,132,4),f:'#fb8500'},{d:C(238,208,4),f:'#fb8500'},{d:C(162,208,4),f:'#fb8500'},{d:C(140,132,4),f:'#fb8500'}]}
+]},
+{id:'whale',name:'לווייתן',tip:'הלווייתן הוא צורה גדולה ועגולה. אל תדאגי אם הקו לא יוצא מושלם — לווייתנים אמיתיים גם לא מושלמים!',steps:[
+ {t:'מציירים צורה גדולה ועגולה, כמו שעועית ענקית. זה הגוף של הלווייתן.',p:[{d:'M80,160 C80,105 150,85 215,95 C275,105 300,140 312,166 C282,205 230,215 170,215 C115,215 80,195 80,160 Z',f:'#4a90d9'}]},
+ {t:'מימין מציירים זנב — כמו שני עלים שנפתחים למעלה.',p:[{d:'M306,160 Q326,148 330,118 Q346,136 366,126 Q356,162 312,180',f:'#4a90d9'}]},
+ {t:'מציירים עין — נקודה — ופה ארוך ומחייך.',p:[dot(128,148,6),{d:'M92,178 Q128,196 166,180'}]},
+ {t:'מציירים סנפיר קטן בתחתית הגוף — כמו עלה קטן.',p:[{d:'M185,196 Q192,232 220,214 Q208,204 210,194',f:'#2f6fb5'}]},
+ {t:'מעל הראש מציירים מזרקת מים — שלושה קווים שיוצאים מאותה נקודה.',p:[{d:'M172,92 Q166,62 146,52'},{d:'M172,92 L172,54'},{d:'M172,92 Q178,62 198,50'}]}
+]}
+];
+
+const ORD=['seahorse','shark','dolphin','seal','sardines','bluewhale','manatee','manta','grouper','clown','octopus','squid','jelly','urchin','crab','eel','lobster','shrimp','fish','turtle','star','whale'];animals.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
+const gFill=$('gFill'),gDone=$('gDone'),gNow=$('gNow'),pen=$('pencil');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={a:0,s:0}, auto=false, slow=false, say=false, run=0, timer=0;
+
+const steps=a=>[...a.steps,{t:'עכשיו צובעים! אפשר בצבעים כמו כאן, או בכל צבע שאת אוהבת.',color:1}];
+const allPaths=a=>a.steps.flatMap(s=>s.p);
+
+function el(d,o={}){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);
+ for(const k in o)p.setAttribute(k,o[k]);return p}
+function strokeEl(p,color){return el(p.d,{fill:p.dot?color:'none',stroke:color,'stroke-width':p.dot?1:4,'stroke-linecap':'round','stroke-linejoin':'round'})}
+
+function thumb(a){
+ const fills=allPaths(a).filter(p=>p.f).map(p=>`<path d="${p.d}" fill="${p.f}"/>`).join('');
+ const lines=allPaths(a).filter(p=>!p.fo).map(p=>`<path d="${p.d}" fill="${p.dot?'#222':'none'}" stroke="#222" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ return `<svg viewBox="40 30 340 250" aria-hidden="true">${fills}${lines}</svg>`;
+}
+$('pick').innerHTML=animals.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${thumb(a)}${a.name}</button>`).join('');
+
+function speak(t){if(!say)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+function drawPath(node,my){
+ return new Promise(res=>{
+  const len=node.getTotalLength(), isDot=node.getAttribute('stroke-width')==='1';
+  if(reduce){res(true);return}
+  const dur=Math.max(450,len*(slow?16:7));
+  node.style.strokeDasharray=len;node.style.strokeDashoffset=len;
+  if(isDot)node.style.fillOpacity=0;
+  pen.style.display='';
+  const t0=performance.now();
+  const tick=now=>{
+   if(my!==run){res(false);return}
+   const k=Math.min(1,(now-t0)/dur), pt=node.getPointAtLength(len*k);
+   node.style.strokeDashoffset=len*(1-k);
+   pen.setAttribute('transform',`translate(${pt.x},${pt.y})`);
+   if(k<1)requestAnimationFrame(tick);
+   else{node.style.strokeDasharray='';node.style.strokeDashoffset='';if(isDot)node.style.fillOpacity=1;res(true)}
+  };
+  requestAnimationFrame(tick);
+ });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function show(){
+ const my=++run; clearTimeout(timer);
+ const a=animals[st.a], S=steps(a), cur=S[st.s];
+ gFill.innerHTML=gDone.innerHTML=gNow.innerHTML='';pen.style.display='none';
+ document.querySelectorAll('#pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.a));
+ $('badge').textContent=`${a.name} · שלב ${st.s+1} מתוך ${S.length}`;
+ $('dots').innerHTML=S.map((_,i)=>`<span class="${i<st.s?'on':i===st.s?'now':''}"></span>`).join('');
+ $('stepText').textContent=cur.t; $('tip').textContent=a.tip;
+ $('prev').disabled=st.s===0; $('next').disabled=st.s===S.length-1;
+ $('yay').classList.toggle('show',!!cur.color);
+ speak(cur.t);
+ a.steps.slice(0,cur.color?a.steps.length:st.s).forEach(s=>s.p.forEach(p=>{if(!p.fo)gDone.appendChild(strokeEl(p,'#2b2b33'))}));
+ if(cur.color){
+  for(const p of allPaths(a).filter(p=>p.f)){
+   const n=el(p.d,{fill:p.f});n.style.opacity=reduce?1:0;n.style.transition='opacity .5s';gFill.appendChild(n);
+   if(!reduce){await wait(slow?320:160);if(my!==run)return;n.style.opacity=1}
+  }
+ }else{
+  for(const p of cur.p){
+   if(p.fo)continue;
+   const n=strokeEl(p,'#1f6fd6');gNow.appendChild(n);
+   if(!await drawPath(n,my))return;
+   await wait(slow?260:120);
+  }
+  pen.style.display='none';
+ }
+ if(my===run&&auto&&st.s<S.length-1)timer=setTimeout(()=>{st.s++;show()},slow?3800:2400);
+ if(my===run&&auto&&st.s===S.length-1)setAuto(false);
+}
+function setAuto(v){auto=v;$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'עצרי את הסרטון':'נגני הכל כמו סרטון'}
+
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={a:+b.dataset.i,s:0};setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('next').onclick=()=>{st.s++;show()};
+$('prev').onclick=()=>{setAuto(false);st.s--;show()};
+$('again').onclick=()=>show();
+$('auto').onclick=()=>{if(auto){setAuto(false);run++;clearTimeout(timer);pen.style.display='none';return}
+ setAuto(true);if(st.s===steps(animals[st.a]).length-1)st.s=0;show()};
+$('restart').onclick=()=>{st.s=0;setAuto(true);show()};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+$('say').onclick=()=>{say=!say;$('say').setAttribute('aria-pressed',say);if(say)speak($('stepText').textContent);else try{speechSynthesis.cancel()}catch(e){}};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('next').disabled)$('next').click();if(e.key==='ArrowRight'&&!$('prev').disabled)$('prev').click()});
+
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&animals[d.a]&&d.s>=0&&d.s<steps(animals[d.a]).length)st={a:d.a,s:d.s};show()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
