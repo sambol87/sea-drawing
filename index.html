@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מציירים חיות ים</title>
-<meta name="claude:search" content="משחק לילדים שמלמד לצייר חיות ים שלב אחרי שלב, בעברית. בכל שלב העיפרון מצייר קו חדש על דף מחברת, כמו סרטון הדרכה, ואפשר לעצור, לחזור ולנגן הכל. יש 22 חיות ים, ביניהן סוסון ים, כריש, דולפין, דג ליצן, תמנון ומדוזה, ובסוף צובעים. Step-by-step how-to-draw tutorial for kids with sea animals.">
+<meta name="claude:search" content="משחק לילדים שמלמד לצייר חיות ים שלב אחרי שלב, בעברית, בשלוש רמות: קל, בינוני וקשה. העיפרון מצייר קו אחרי קו על דף מחברת, כמו סרטון הדרכה, וברמות הגבוהות מוסיפים פרטים, מרקם, הצללה וקרקעית ים. 24 חיות, ביניהן סוסון ים, כריש, דולפין, פינגווין וסוס ים. Step-by-step how-to-draw tutorial for kids.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a5ea8">
 <link rel="icon" href="icon-192.png">
@@ -39,7 +39,8 @@ h2{font:400 22px/1.2 "Secular One",Rubik,sans-serif;margin:18px 0 10px}
 .side{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #0002}
 #stepText{font:500 clamp(21px,3vw,26px)/1.35 Rubik,sans-serif;min-height:3.2em;margin:4px 0 12px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.dots span{width:26px;height:10px;border-radius:9px;background:var(--dot)}
+.levels{display:flex;gap:8px;margin:18px 0 4px}.levels button{flex:1;min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--card);color:var(--ink);font:500 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}.levels button[aria-selected=true]{border-color:var(--coral);background:var(--sand)}.levels button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.dots span{width:16px;height:10px;border-radius:9px;background:var(--dot)}
 .dots span.on{background:var(--sea)}.dots span.now{background:var(--coral)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
 .ctl button{min-height:48px;border:0;border-radius:14px;padding:0 16px;font:500 17px Rubik,sans-serif;cursor:pointer;background:var(--btn);color:var(--ink)}
@@ -64,6 +65,7 @@ footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
   <svg class="wave" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C150,40 300,0 450,18 C600,36 750,0 900,18 C1050,36 1150,8 1200,18 L1200,36 L0,36 Z" fill="var(--bg)"/></svg>
 </header>
 <main>
+  <div class="levels" id="levels" role="tablist" aria-label="רמת קושי"></div>
   <h2>איזו חיה נצייר היום?</h2>
   <div class="pick" id="pick" role="group" aria-label="בחירת חיה"></div>
 
@@ -71,7 +73,7 @@ footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
     <div class="paper">
       <span class="badge" id="badge">שלב 1</span>
       <svg id="draw" viewBox="0 0 400 300" role="img" aria-label="ציור שלב אחרי שלב">
-        <g id="gFill"></g><g id="gDone"></g><g id="gNow"></g>
+        <defs id="defs"></defs><g id="gEnvFill"></g><g id="gFill"></g><g id="gTint"></g><g id="gEnv" mask="url(#msil)"></g><g id="gTex"></g><g id="gHatch"></g><g id="gDone"></g>
         <g id="pencil" style="display:none">
           <g transform="rotate(-40)">
             <rect x="13" y="-5" width="44" height="10" rx="1.5" fill="#ffc933" stroke="#b07d00" stroke-width="1"/>
@@ -113,6 +115,20 @@ const E=(x,y,rx,ry)=>`M${x-rx},${y} a${rx},${ry} 0 1,0 ${rx*2},0 a${rx},${ry} 0 
 const dot=(x,y,r=5)=>({d:C(x,y,r),dot:1});
 
 const animals=[
+{id:'penguin',name:'פינגווין',tip:'הפינגווין עומד זקוף כמו ביצה גדולה. קודם הצורה הגדולה, ואחר כך הבטן הלבנה בתוכה.',steps:[
+ {t:'מציירים צורה גדולה של ביצה עומדת — זה הגוף של הפינגווין.',p:[{d:'M200,60 C250,60 270,130 268,190 C266,240 240,262 200,262 C160,262 134,240 132,190 C130,130 150,60 200,60 Z',f:'#2b2b38'}]},
+ {t:'בתוך הגוף מציירים ביצה קטנה יותר — זו הבטן הלבנה.',p:[{d:'M200,105 C235,105 248,150 246,195 C244,235 228,252 200,252 C172,252 156,235 154,195 C152,150 165,105 200,105 Z',f:'#ffffff'}]},
+ {t:'משני הצדדים מציירים כנפיים — כמו עלים ארוכים שיורדים למטה.',p:[{d:'M136,140 Q104,185 118,226 Q136,200 141,176',f:'#3a3a4a'},{d:'M264,140 Q296,185 282,226 Q264,200 259,176',f:'#3a3a4a'}]},
+ {t:'מציירים שתי עיניים ומקור משולש וכתום.',p:[{d:C(184,90,9),f:'#fff'},dot(186,91,4),{d:C(216,90,9),f:'#fff'},dot(218,91,4),{d:'M189,104 L200,122 L211,104 Z',f:'#ffa62b'}]},
+ {t:'למטה מציירים שתי רגליים קטנות — כמו כפות של ברווז.',p:[{d:'M170,257 Q158,274 182,273 Q194,267 191,257',f:'#ffa62b'},{d:'M230,257 Q242,274 218,273 Q206,267 209,257',f:'#ffa62b'}]}
+]},
+{id:'walrus',name:'סוס ים',tip:'לסוס ים יש שני ניבים ארוכים ושפם עבה. הגוף שלו גדול ועגול כמו גבעה.',steps:[
+ {t:'מציירים גבעה גדולה ועגולה — זה הגוף של סוס הים.',p:[{d:'M110,252 C100,160 140,80 200,80 C260,80 300,160 290,252 Z',f:'#b07a5a'}]},
+ {t:'באמצע מציירים שני עיגולים צמודים — זה האף והשפם.',p:[{d:C(182,150,20),f:'#d9a582'},{d:C(218,150,20),f:'#d9a582'}]},
+ {t:'מציירים שתי עיניים קטנות ואף כהה מעל העיגולים.',p:[dot(175,115),dot(225,115),{d:'M191,127 Q200,122 209,127 Q205,139 200,139 Q195,139 191,127 Z',f:'#4a2c1c'}]},
+ {t:'מתחת לעיגולים מציירים שני ניבים ארוכים ולבנים.',p:[{d:'M188,166 L184,216 L196,169',f:'#fffbe6'},{d:'M212,166 L216,216 L204,169',f:'#fffbe6'}]},
+ {t:'מציירים שני סנפירים למטה, ונקודות שפם על העיגולים.',p:[{d:'M122,230 Q88,256 106,263 Q130,263 141,246',f:'#9a664a'},{d:'M278,230 Q312,256 294,263 Q270,263 259,246',f:'#9a664a'},dot(174,148,2),dot(169,157,2),dot(181,159,2),dot(226,148,2),dot(231,157,2),dot(219,159,2)]}
+]},
 {id:'eel',name:'צלופח',tip:'צלופח ארוך ומתפתל כמו נחש. מציירים את הגוף בגלים רכים, בלי פינות.',steps:[
  {t:'מציירים קו גלי וארוך מצד לצד — זה הגב של הצלופח.',p:[{d:'M60,170 C100,120 140,120 180,160 C220,200 260,200 300,150 C315,132 335,125 352,130'}]},
  {t:'מתחת לגב מציירים עוד קו גלי, ומחברים אותו לראש ולזנב.',p:[{d:'M60,170 C100,120 140,120 180,160 C220,200 260,200 300,150 C315,132 335,125 352,130 C354,150 340,165 320,170 C285,215 225,225 180,187 C140,152 105,152 70,185 Z',fo:1,f:'#6b8e23'},{d:'M352,130 C354,150 340,165 320,170 C285,215 225,225 180,187 C140,152 105,152 70,185 L60,170'}]},
@@ -269,94 +285,255 @@ const animals=[
 ]}
 ];
 
-const ORD=['seahorse','shark','dolphin','seal','sardines','bluewhale','manatee','manta','grouper','clown','octopus','squid','jelly','urchin','crab','eel','lobster','shrimp','fish','turtle','star','whale'];animals.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
-const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
-const gFill=$('gFill'),gDone=$('gDone'),gNow=$('gNow'),pen=$('pencil');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let st={a:0,s:0}, auto=false, slow=false, say=false, run=0, timer=0;
+const SAR=[[170,100],[245,160],[160,218]];
+const EXTRA={
+seahorse:{tex:'stripes',med:[{t:'מוסיפים פרטים: עיגול סביב העין, פה קטן בקצה החוטם ופסים על הזנב.',p:[{d:C(203,80,9)},{d:'M135,80 L135,90'},{d:'M214,213 l-10,3'},{d:'M211,232 l-10,-1'}]}]},
+shark:{tex:'speckle',med:[{t:'מוסיפים פרטים: שיניים חדות, נחיר קטן וקו לאורך הצד.',p:[{d:'M306,174 l3,5 l3,-5 l3,5 l3,-4'},{d:'M318,157 q4,-3 7,0'},{d:'M120,165 Q210,152 288,158'}]}]},
+dolphin:{tex:'speckle',med:[{t:'מוסיפים פרטים: קו של בטן בהירה וגבה מעל העין.',p:[{d:'M116,204 C160,170 220,152 290,152'},{d:'M278,127 q7,-5 14,0'}]}]},
+seal:{tex:'spots',med:[{t:'מוסיפים פרטים: גבות מעל העיניים וציפורניים קטנות בסנפיר.',p:[{d:'M108,120 q7,-5 14,0'},{d:'M141,120 q7,-5 14,0'},{d:'M222,229 l5,4'},{d:'M227,224 l5,4'}]}]},
+walrus:{tex:'speckle',med:[{t:'מוסיפים פרטים: גבות מעל העיניים וקמטים בצוואר.',p:[{d:'M166,105 q9,-6 18,0'},{d:'M216,105 q9,-6 18,0'},{d:'M138,200 q20,8 40,4'},{d:'M222,204 q20,4 40,-4'}]}]},
+penguin:{tex:'speckle',med:[{t:'מוסיפים פרטים: לחיים ורודות, נוצות קטנות על הבטן וקווים בכנפיים.',p:[{d:C(170,112,6),f:'#ffb3c1'},{d:C(230,112,6),f:'#ffb3c1'},{d:'M184,170 q5,5 10,0'},{d:'M206,192 q5,5 10,0'},{d:'M190,216 q5,5 10,0'},{d:'M128,172 Q122,196 125,212'},{d:'M272,172 Q278,196 275,212'}]}]},
+sardines:{tex:'scales',med:[{t:'מוסיפים לכל דג זימים וסנפיר קטן על הגב.',p:SAR.flatMap(([x,y])=>[{d:`M${x+20},${y-10} q-5,10 0,20`},{d:`M${x-8},${y-13} q8,-9 16,0`}])}]},
+bluewhale:{tex:'speckle',med:[{t:'מוסיפים פרטים: עוד קו בגרון וגבה מעל העין.',p:[{d:'M84,174 Q112,182 138,183'},{d:'M104,134 q6,-4 12,0'}]}]},
+manatee:{tex:'speckle',med:[{t:'מוסיפים פרטים: עפעף, קו באמצע החוטם וציפורניים בסנפיר.',p:[{d:'M136,123 q6,-4 12,0'},{d:'M112,137 L112,166'},{d:'M168,229 l2,5'},{d:'M176,231 l2,5'}]}]},
+manta:{tex:'speckle',med:[{t:'מוסיפים פרטים: קו לאורך הגב וחריצים קטנים מתחת לפה.',p:[{d:'M200,132 L200,195'},{d:'M182,160 l-7,9'},{d:'M191,163 l-4,10'},{d:'M209,163 l4,10'},{d:'M218,160 l7,9'}]}]},
+grouper:{tex:'scales',med:[{t:'מוסיפים פרטים: מכסה זימים, ושפה עבה בפה.',p:[{d:'M284,138 Q268,170 288,200'},{d:'M322,158 L309,158'}]}]},
+clown:{tex:'scales',med:[{t:'מוסיפים פסים דקים בזנב — כמו מניפה.',p:[{d:'M104,150 L74,130'},{d:'M104,150 L70,150'},{d:'M104,150 L74,170'}]}]},
+octopus:{tex:'spots',med:[{t:'מוסיפים פרטים: גבות מעל העיניים וכתמים בצדי הראש.',p:[{d:'M163,98 q12,-8 24,0'},{d:'M213,98 q12,-8 24,0'},{d:C(156,130,5),f:'#7b3fc4'},{d:C(244,130,5),f:'#7b3fc4'}]}]},
+squid:{tex:'dots',med:[{t:'מוסיפים פרטים: קו באמצע הראש, וכפתורים בקצות הזרועות הארוכות.',p:[{d:'M200,52 L200,82'},{d:C(166,264,3),f:'#d96a6a'},{d:C(234,264,3),f:'#d96a6a'}]}]},
+jelly:{tex:'dots',med:[{t:'מוסיפים פרטים: קו של שוליים מעל הגלים, וברק קטן על הכיפה.',p:[{d:'M128,148 Q164,140 200,142 Q236,140 272,148'},{d:'M146,112 Q156,90 178,80'}]}]},
+urchin:{tex:'dots',med:[{t:'בקצות הקוצים הארוכים מציירים עיגולים קטנטנים.',p:Array.from({length:7},(_,i)=>{const a=i*2/14*Math.PI*2;return{d:C(+(200+Math.cos(a)*101).toFixed(1),+(165+Math.sin(a)*101).toFixed(1),3)}})}]},
+crab:{tex:'speckle',med:[{t:'מוסיפים מפרקים — נקודה קטנה בכל ברך של הרגליים.',p:[[100,196],[110,216],[130,231],[300,196],[290,216],[270,231]].map(([x,y])=>dot(x,y,3))}]},
+eel:{tex:'speckle',med:[{t:'מוסיפים פרטים: סנפיר קטן מתחת לראש ושיניים קטנות.',p:[{d:'M314,171 Q324,190 304,191',f:'#55731a'},{d:'M336,148 l2,3 l2,-3 l2,3 l2,-3'}]}]},
+lobster:{tex:'speckle',med:[{t:'מוסיפים פרטים: קו מעוגל על הגוף וקווים במניפת הזנב.',p:[{d:'M176,118 Q200,132 224,118'},{d:'M200,237 L200,272'},{d:'M192,237 L182,269'},{d:'M208,237 L218,269'}]}]},
+shrimp:{tex:'stripes',med:[{t:'מוסיפים פרטים: חוד קטן מעל הראש וקו בזנב.',p:[{d:'M126,104 L102,92'},{d:'M247,232 L240,252'}]}]},
+fish:{tex:'scales',med:[{t:'מוסיפים קווים בזנב ובסנפיר — כמו מניפה.',p:[{d:'M110,150 L72,126'},{d:'M110,150 L76,150'},{d:'M110,150 L72,174'},{d:'M186,94 L192,80'},{d:'M202,92 L208,78'}]}]},
+turtle:{tex:'speckle',med:[{t:'מוסיפים פרטים: שוליים בתוך השריון וציפורניים בסנפירים.',p:[{d:E(200,150,68,49)},{d:'M300,74 l5,-6'},{d:'M300,226 l5,6'}]}]},
+star:{tex:'dots',med:[{t:'בכל זרוע מציירים קו קצר לאורך האמצע.',p:[{d:'M200,118 L200,98'},{d:'M226,148 L252,139'},{d:'M222,182 L232,197'},{d:'M178,182 L168,197'},{d:'M174,148 L148,139'}]}]},
+whale:{tex:'speckle',med:[{t:'מוסיפים פרטים: צדפים קטנים על הגב וקווים בבטן.',p:[{d:C(250,118,4)},{d:C(262,124,3)},{d:'M118,204 Q148,199 174,203'},{d:'M228,207 Q252,203 272,195'}]}]}
+};
 
-const steps=a=>[...a.steps,{t:'עכשיו צובעים! אפשר בצבעים כמו כאן, או בכל צבע שאת אוהבת.',color:1}];
-const allPaths=a=>a.steps.flatMap(s=>s.p);
+const ORD=['seahorse','shark','dolphin','seal','walrus','penguin','sardines','bluewhale','manatee','manta','grouper','clown','octopus','squid','jelly','urchin','crab','eel','lobster','shrimp','fish','turtle','star','whale'];animals.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
+const svg=$('draw'),defs=$('defs'),pen=$('pencil');
+const G={};['gEnvFill','gFill','gTint','gEnv','gTex','gHatch','gDone'].forEach(k=>G[k]=$(k));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={l:0,a:0,s:0}, auto=false, slow=false, say=false, run=0, timer=0;
+const INK='#2b2b33', NOW='#1f6fd6';
+const LEVELS=['קל','בינוני','קשה'];
+
+// ---------- level texts ----------
+const TEX_T={
+ scales:'מציירים קשקשים על הגוף — שורות של קשתות קטנות, אחת ליד השנייה.',
+ speckle:'מנקדים נקודות זעירות על הגוף — זה נותן לעור מרקם אמיתי.',
+ spots:'מוסיפים כתמים עגולים קטנים על הגוף.',
+ dots:'מוסיפים שורות של נקודות קטנות על הגוף.',
+ stripes:'מציירים פסים גליים מלמעלה למטה על הגוף.'};
+const SHADE1='הצללה: בצד הימני והתחתון של כל חלק בגוף מציירים קווים אלכסוניים צפופים — בעדינות, בלי ללחוץ. זה הצל, והוא עושה את הציור עגול!';
+const SHADE2='הצללה כהה: בקצה הכי תחתון של הצל מוסיפים קווים לכיוון השני — רשת קטנה. ככה הצל נהיה כהה יותר.';
+const COLOR_E='עכשיו צובעים! אפשר בצבעים כמו כאן, או בכל צבע שאת אוהבת.';
+const COLOR_S='עכשיו צובעים! בצד המוצל לוחצים קצת יותר חזק, ובצד העליון משאירים אזור בהיר — כאילו השמש מאירה מלמעלה.';
+const ENV=[
+ {t:'מציירים את קרקעית הים: קו גלי של חול ושני סלעים.',env:1,p:[
+  {d:'M0,282 Q60,272 120,280 T240,278 T400,280',fd:'M0,282 Q60,272 120,280 T240,278 T400,280 L400,300 L0,300 Z',f:'#f2d49b'},
+  {d:'M18,282 Q22,262 44,262 Q66,262 72,282',f:'#9aa5ad'},
+  {d:'M300,281 Q306,268 322,268 Q338,268 342,280',f:'#9aa5ad'}]},
+ {t:'מוסיפים אצות שגדלות מהחול ומתנועעות במים.',env:1,p:[
+  {d:'M368,281 C352,250 382,226 362,196 C378,222 356,252 378,281',f:'#3fa34d'},
+  {d:'M26,282 C14,256 38,236 24,212 C42,234 22,258 40,282',f:'#3fa34d'},
+  {d:'M388,280 C380,262 396,248 388,232'}]}];
+
+// ---------- split long steps into short parts ----------
+function chunk(list){
+ const out=[];
+ for(const s of list){
+  if(!s.p){out.push(s);continue}
+  const groups=[];let pend=[];
+  for(const it of s.p){
+   if(it.fo){pend.push(it);continue}
+   if(it.dot&&groups.length){groups[groups.length-1].push(it);continue}
+   groups.push([...pend,it]);pend=[];
+  }
+  if(pend.length){if(groups.length)groups[groups.length-1].push(...pend);else groups.push(pend)}
+  if(groups.length<=2){out.push(s);continue}
+  const size=Math.max(2,Math.ceil(groups.length/3)), parts=[];
+  for(let i=0;i<groups.length;i+=size)parts.push(groups.slice(i,i+size).flat());
+  parts.forEach((p,k)=>out.push({...s,p,t:`${s.t} (חלק ${k+1} מתוך ${parts.length})`}));
+ }
+ return out;
+}
+
+const cache={};
+function steps(a,l){
+ const key=a.id+l; if(cache[key])return cache[key];
+ const X=EXTRA[a.id]||{};
+ let S=chunk(a.steps);
+ if(l>=1)S=S.concat(chunk(X.med||[]));
+ if(l>=2){if(X.tex)S.push({t:TEX_T[X.tex],tex:X.tex});S=S.concat(chunk(ENV))}
+ if(l>=1)S.push({t:SHADE1,shade:1});
+ if(l>=2)S.push({t:SHADE2,shade:2});
+ S.push({t:l?COLOR_S:COLOR_E,color:1});
+ return cache[key]=S;
+}
+// animal shapes (not the seabed) used for shading and texture
+const animalPaths=(a,l)=>steps(a,l).filter(s=>s.p&&!s.env).flatMap(s=>s.p);
 
 function el(d,o={}){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);
  for(const k in o)p.setAttribute(k,o[k]);return p}
 function strokeEl(p,color){return el(p.d,{fill:p.dot?color:'none',stroke:color,'stroke-width':p.dot?1:4,'stroke-linecap':'round','stroke-linejoin':'round'})}
+function node(tag,o={},kids=[]){const n=document.createElementNS(NS,tag);for(const k in o)n.setAttribute(k,o[k]);kids.forEach(c=>n.appendChild(c));return n}
 
 function thumb(a){
- const fills=allPaths(a).filter(p=>p.f).map(p=>`<path d="${p.d}" fill="${p.f}"/>`).join('');
- const lines=allPaths(a).filter(p=>!p.fo).map(p=>`<path d="${p.d}" fill="${p.dot?'#222':'none'}" stroke="#222" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ const P=a.steps.flatMap(s=>s.p);
+ const fills=P.filter(p=>p.f).map(p=>`<path d="${p.d}" fill="${p.f}"/>`).join('');
+ const lines=P.filter(p=>!p.fo).map(p=>`<path d="${p.d}" fill="${p.dot?'#222':'none'}" stroke="#222" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
  return `<svg viewBox="40 30 340 250" aria-hidden="true">${fills}${lines}</svg>`;
 }
 $('pick').innerHTML=animals.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${thumb(a)}${a.name}</button>`).join('');
+$('levels').innerHTML=LEVELS.map((n,i)=>`<button role="tab" data-l="${i}" aria-selected="false">${['⭐','⭐⭐','⭐⭐⭐'][i]} ${n}</button>`).join('');
 
-function speak(t){if(!say)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+// ---------- masks for shading, texture and the seabed ----------
+let built='';
+const big=[];   // {d,f,i,box}
+function bbox(d){const t=el(d);svg.appendChild(t);const b=t.getBBox();t.remove();return b}
+function buildMasks(a,l){
+ const key=a.id+l; if(built===key)return; built=key;
+ defs.innerHTML='';big.length=0;
+ const P=animalPaths(a,l), filled=P.map((p,i)=>({...p,i})).filter(p=>p.f);
+ const U={maskUnits:'userSpaceOnUse',x:-20,y:-20,width:440,height:340};
+ const later=i=>filled.filter(q=>q.i>i).map(q=>el(q.d,{fill:'#000'}));
+ const boxes=filled.map(p=>bbox(p.d)), area=b=>b.width*b.height, maxA=Math.max(0,...boxes.map(area));
+ filled.forEach((p,k)=>{
+  const b=boxes[k]; if(area(b)<900||(p.fo&&area(b)<maxA))return; // a hidden helper shape is shaded only when it is the whole body
+  big.push({...p,box:b});
+  // where the body continues (hidden helper shapes), there is no edge, so no shadow
+  const cont=filled.filter(q=>q.fo&&q.i!==p.i);
+  const sh=(id,dx,dy)=>defs.appendChild(node('mask',{id,...U},[el(p.d,{fill:'#fff'}),...(dx||dy?[p,...(dx<0?cont:[])].map(q=>el(q.d,{fill:'#000',transform:`translate(${dx},${dy})`})):[]),...later(p.i)]));
+  sh('mt'+p.i,0,0); sh('ms1'+p.i,-12,-12); sh('ms2'+p.i,-6,-6); sh('mh'+p.i,9,9);
+ });
+ const sil=[node('rect',{x:-20,y:-20,width:440,height:340,fill:'#fff'})];
+ P.forEach(p=>{if(p.f)sil.push(el(p.d,{fill:'#000'}));if(!p.fo)sil.push(el(p.d,{fill:'none',stroke:'#000','stroke-width':12}))});
+ defs.appendChild(node('mask',{id:'msil',...U},sil));
+}
 
-function drawPath(node,my){
+// pattern lines inside a box
+function texD(type,b){
+ const x0=b.x-4,y0=b.y-4,x1=b.x+b.width+4,y1=b.y+b.height+4;let d='',r=0;
+ if(type==='scales'){for(let y=y0+6;y<y1;y+=12,r++)for(let x=x0+(r%2?6:0);x<x1;x+=12)d+=`M${x},${y} q5,6 10,0`}
+ else if(type==='stripes'){for(let x=x0+8;x<x1;x+=16){d+=`M${x},${y0}`;for(let y=y0;y<y1;y+=20)d+=' q6,10 0,20'}}
+ else{const g={speckle:11,dots:15,spots:26}[type]||14;let k=0;
+  for(let y=y0+g/2;y<y1;y+=g,r++)for(let x=x0+(r%2?g/2:0);x<x1;x+=g){k++;const j=type==='speckle'?((k*37)%7-3):0;
+   d+=type==='spots'?`M${x-4+j},${y} a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0`:`M${x+j},${y+(k%3-1)*2} h0.01`}}
+ return d;
+}
+function hatchD(b,dir){
+ const x0=b.x-2,y0=b.y-2,x1=b.x+b.width+2,y1=b.y+b.height+2,h=y1-y0;let d='';
+ for(let c=x0-h;c<x1;c+=5)d+=dir>0?`M${c},${y1} L${c+h},${y0}`:`M${c},${y0} L${c+h},${y1}`;
+ return d;
+}
+
+// ---------- drawing ----------
+function drawPath(n,my,withPen=true,minDur=450){
  return new Promise(res=>{
-  const len=node.getTotalLength(), isDot=node.getAttribute('stroke-width')==='1';
-  if(reduce){res(true);return}
-  const dur=Math.max(450,len*(slow?16:7));
-  node.style.strokeDasharray=len;node.style.strokeDashoffset=len;
-  if(isDot)node.style.fillOpacity=0;
-  pen.style.display='';
+  const len=n.getTotalLength(), isDot=n.getAttribute('stroke-width')==='1';
+  if(reduce||!len){res(true);return}
+  const dur=withPen?Math.max(minDur,len*(slow?16:7)):(slow?2600:1300);
+  n.style.strokeDasharray=len;n.style.strokeDashoffset=len;
+  if(isDot)n.style.fillOpacity=0;
+  if(withPen)pen.style.display='';
   const t0=performance.now();
   const tick=now=>{
    if(my!==run){res(false);return}
-   const k=Math.min(1,(now-t0)/dur), pt=node.getPointAtLength(len*k);
-   node.style.strokeDashoffset=len*(1-k);
-   pen.setAttribute('transform',`translate(${pt.x},${pt.y})`);
+   const k=Math.min(1,(now-t0)/dur);
+   n.style.strokeDashoffset=len*(1-k);
+   if(withPen){const pt=n.getPointAtLength(len*k);pen.setAttribute('transform',`translate(${pt.x},${pt.y})`)}
    if(k<1)requestAnimationFrame(tick);
-   else{node.style.strokeDasharray='';node.style.strokeDashoffset='';if(isDot)node.style.fillOpacity=1;res(true)}
+   else{n.style.strokeDasharray='';n.style.strokeDashoffset='';if(isDot)n.style.fillOpacity=1;res(true)}
   };
   requestAnimationFrame(tick);
  });
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+// draws one step; now=true animates it in blue, otherwise draws it at once in ink
+async function drawStep(s,now,my){
+ const col=now?NOW:INK;
+ if(s.p){
+  const g=s.env?G.gEnv:G.gDone;
+  for(const p of s.p){
+   if(p.fo)continue;
+   const n=strokeEl(p,col);g.appendChild(n);
+   if(now){if(!await drawPath(n,my))return false;await wait(slow?260:120)}
+  }
+ }else if(s.tex){
+  for(const b of big){
+   const n=el(texD(s.tex,b.box),{fill:'none',stroke:col,'stroke-width':s.tex==='speckle'?2.4:s.tex==='dots'?3.4:1.6,'stroke-linecap':'round','stroke-opacity':.6});
+   G.gTex.appendChild(node('g',{mask:`url(#mt${b.i})`},[n]));
+   if(now&&!await drawPath(n,my,false))return false;
+  }
+ }else if(s.shade){
+  for(const b of big){
+   const n=el(hatchD(b.box,s.shade===1?1:-1),{fill:'none',stroke:col,'stroke-width':1.3,'stroke-opacity':.55});
+   G.gHatch.appendChild(node('g',{mask:`url(#ms${s.shade}${b.i})`},[n]));
+   if(now&&!await drawPath(n,my,false))return false;
+  }
+ }
+ return true;
+}
+
+async function colorIn(a,l,my){
+ const S=steps(a,l), fills=[];
+ S.filter(s=>s.p).forEach(s=>s.p.forEach(p=>{if(p.f)fills.push([s.env?G.gEnvFill:G.gFill,el(p.fd||p.d,{fill:p.f})])}));
+ if(l)big.forEach(b=>{
+  fills.push([G.gTint,el(b.d,{fill:'rgba(0,20,60,.22)',mask:`url(#ms1${b.i})`})]);
+  if(l>1)fills.push([G.gTint,el(b.d,{fill:'rgba(0,20,60,.2)',mask:`url(#ms2${b.i})`})]);
+  fills.push([G.gTint,el(b.d,{fill:'rgba(255,255,255,.32)',mask:`url(#mh${b.i})`})]);
+ });
+ for(const [g,n] of fills){
+  n.style.opacity=reduce?1:0;n.style.transition='opacity .5s';g.appendChild(n);
+  if(!reduce){await wait(slow?260:120);if(my!==run)return;n.style.opacity=1}
+ }
+}
+
+function speak(t){if(!say)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
 async function show(){
  const my=++run; clearTimeout(timer);
- const a=animals[st.a], S=steps(a), cur=S[st.s];
- gFill.innerHTML=gDone.innerHTML=gNow.innerHTML='';pen.style.display='none';
+ const a=animals[st.a], S=steps(a,st.l), cur=S[st.s];
+ Object.values(G).forEach(g=>g.innerHTML='');pen.style.display='none';
+ buildMasks(a,st.l);
  document.querySelectorAll('#pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.a));
- $('badge').textContent=`${a.name} · שלב ${st.s+1} מתוך ${S.length}`;
+ document.querySelectorAll('#levels button').forEach((b,i)=>b.setAttribute('aria-selected',i===st.l));
+ $('badge').textContent=`${a.name} · ${LEVELS[st.l]} · שלב ${st.s+1} מתוך ${S.length}`;
  $('dots').innerHTML=S.map((_,i)=>`<span class="${i<st.s?'on':i===st.s?'now':''}"></span>`).join('');
  $('stepText').textContent=cur.t; $('tip').textContent=a.tip;
  $('prev').disabled=st.s===0; $('next').disabled=st.s===S.length-1;
  $('yay').classList.toggle('show',!!cur.color);
  speak(cur.t);
- a.steps.slice(0,cur.color?a.steps.length:st.s).forEach(s=>s.p.forEach(p=>{if(!p.fo)gDone.appendChild(strokeEl(p,'#2b2b33'))}));
- if(cur.color){
-  for(const p of allPaths(a).filter(p=>p.f)){
-   const n=el(p.d,{fill:p.f});n.style.opacity=reduce?1:0;n.style.transition='opacity .5s';gFill.appendChild(n);
-   if(!reduce){await wait(slow?320:160);if(my!==run)return;n.style.opacity=1}
-  }
- }else{
-  for(const p of cur.p){
-   if(p.fo)continue;
-   const n=strokeEl(p,'#1f6fd6');gNow.appendChild(n);
-   if(!await drawPath(n,my))return;
-   await wait(slow?260:120);
-  }
-  pen.style.display='none';
- }
- if(my===run&&auto&&st.s<S.length-1)timer=setTimeout(()=>{st.s++;show()},slow?3800:2400);
- if(my===run&&auto&&st.s===S.length-1)setAuto(false);
+ for(let i=0;i<st.s;i++)if(!S[i].color)await drawStep(S[i],false,my);
+ if(cur.color)await colorIn(a,st.l,my);
+ else if(!await drawStep(cur,true,my))return;
+ pen.style.display='none';
+ if(my!==run)return;
+ if(auto&&st.s<S.length-1)timer=setTimeout(()=>{st.s++;show()},slow?3800:2400);
+ else if(auto)setAuto(false);
 }
 function setAuto(v){auto=v;$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'עצרי את הסרטון':'נגני הכל כמו סרטון'}
 
-$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={a:+b.dataset.i,s:0};setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={l:st.l,a:+b.dataset.i,s:0};setAuto(false);show();$('draw').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={l:+b.dataset.l,a:st.a,s:0};setAuto(false);show()});
 $('next').onclick=()=>{st.s++;show()};
 $('prev').onclick=()=>{setAuto(false);st.s--;show()};
 $('again').onclick=()=>show();
 $('auto').onclick=()=>{if(auto){setAuto(false);run++;clearTimeout(timer);pen.style.display='none';return}
- setAuto(true);if(st.s===steps(animals[st.a]).length-1)st.s=0;show()};
+ setAuto(true);if(st.s===steps(animals[st.a],st.l).length-1)st.s=0;show()};
 $('restart').onclick=()=>{st.s=0;setAuto(true);show()};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
 $('say').onclick=()=>{say=!say;$('say').setAttribute('aria-pressed',say);if(say)speak($('stepText').textContent);else try{speechSynthesis.cancel()}catch(e){}};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('next').disabled)$('next').click();if(e.key==='ArrowRight'&&!$('prev').disabled)$('prev').click()});
 
 window.claude?.hot?.snapshot?.(()=>st);
-const start=d=>{if(d&&animals[d.a]&&d.s>=0&&d.s<steps(animals[d.a]).length)st={a:d.a,s:d.s};show()};
+const start=d=>{const l=d&&d.l>=0&&d.l<3?d.l:0;if(d&&animals[d.a]&&d.s>=0&&d.s<steps(animals[d.a],l).length)st={l,a:d.a,s:d.s};show()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
 </script>
