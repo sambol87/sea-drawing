@@ -106,7 +106,8 @@ footer{text-align:center;font-size:14px;opacity:.75;padding:10px 16px 26px}
 <footer>מציירים בעדינות בעיפרון, ובסוף מעבירים קו חזק בטוש וצובעים.</footer>
 
 <script>
-{
+(function(){
+'use strict';
 const C=(x,y,r)=>`M${x-r},${y} a${r},${r} 0 1,0 ${r*2},0 a${r},${r} 0 1,0 ${-r*2},0`;
 const E=(x,y,rx,ry)=>`M${x-rx},${y} a${rx},${ry} 0 1,0 ${rx*2},0 a${rx},${ry} 0 1,0 ${-rx*2},0`;
 const dot=(x,y,r=5)=>({d:C(x,y,r),dot:1});
@@ -357,7 +358,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('next').disabled)$('ne
 window.claude?.hot?.snapshot?.(()=>st);
 const start=d=>{if(d&&animals[d.a]&&d.s>=0&&d.s<steps(animals[d.a]).length)st={a:d.a,s:d.s};show()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
+})();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
